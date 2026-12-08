@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Два Севера: размещение населения Мурманской области и Гренландии</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--blue:#2a6fe8;--red:#ef3340;--hand:"Bradley Hand","Segoe Print","Comic Sans MS",cursive;--sans:-apple-system,"SF Pro Display","Segoe UI",Arial,sans-serif;--imp:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0f16}
+body{--ink:#fff;--muted:rgba(255,255,255,.62);--line:rgba(255,255,255,.28);font-family:var(--sans);color:var(--ink);user-select:none}
+body[data-theme=ice],body[data-theme=paper]{--ink:#111416;--muted:rgba(17,20,22,.62);--line:rgba(17,20,22,.28)}
+body[data-theme=split]{--ink:#8b9199;--muted:#8b9199;--line:rgba(139,145,153,.4)}
+#bg,#aur,#fx,#dots{position:fixed;inset:0}
+#bg{background:#0a0f16}
+#aur{transition:opacity 1.2s;overflow:hidden;pointer-events:none}
+#aur i{position:absolute;display:block;border-radius:50%;will-change:transform}
+#aur i:nth-child(1){left:-15%;top:-30%;width:75%;height:95%;background:radial-gradient(closest-side,rgba(40,210,170,.34),transparent)}
+#aur i:nth-child(2){right:-15%;top:-20%;width:70%;height:90%;background:radial-gradient(closest-side,rgba(70,110,255,.42),transparent)}
+#aur i:nth-child(3){left:25%;bottom:-40%;width:65%;height:85%;background:radial-gradient(closest-side,rgba(140,70,240,.26),transparent)}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.14))}
+#dots{pointer-events:none}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#map{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible}
+.kin{position:absolute;font:400 120px/1.04 var(--imp);letter-spacing:.008em;text-transform:uppercase;white-space:nowrap;color:var(--ink)}
+.kin .acc{color:var(--blue)}
+.kin .red{color:var(--red)}
+.hand{font-family:var(--hand);font-weight:700}
+.lab{position:absolute;font:600 25px/1.15 var(--sans);white-space:nowrap;color:var(--ink);text-shadow:0 1px 10px rgba(0,0,0,.55)}
+body[data-theme=ice] .lab,body[data-theme=paper] .lab{text-shadow:0 0 8px rgba(255,255,255,.9),0 0 2px rgba(255,255,255,.9)}
+.lab b{font-weight:800}.lab small{display:block;font-weight:500;font-size:20px;opacity:.78}
+.big{position:absolute;font:400 104px/1 var(--imp);white-space:nowrap;color:var(--ink)}
+.src{position:absolute;left:70px;top:996px;font:500 19px/1.2 var(--sans);color:var(--muted);max-width:1500px;white-space:nowrap}
+.glass{position:absolute;border-radius:34px;padding:28px 34px;color:#fff;font:500 28px/1.26 var(--sans);overflow:hidden;
+ background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 45%,rgba(255,255,255,.13));
+ -webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);
+ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.2),inset 1px 0 0 rgba(255,255,255,.22),inset -1px 0 0 rgba(255,255,255,.1),0 30px 70px rgba(0,0,0,.34)}
+.glass::after{content:"";position:absolute;inset:-40%;pointer-events:none;background:linear-gradient(115deg,transparent 43%,rgba(255,255,255,.17) 50%,transparent 57%);animation:sheen 6.5s ease-in-out infinite alternate}
+@keyframes sheen{from{transform:translateX(-42%)}to{transform:translateX(42%)}}
+.glass.l{color:#111416;background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.34) 50%,rgba(255,255,255,.58));box-shadow:inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.7),0 26px 60px rgba(25,50,85,.2)}
+.glass.d{background:linear-gradient(135deg,rgba(14,20,30,.66),rgba(14,20,30,.5));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.18),0 30px 70px rgba(0,0,0,.36)}
+.glass h3{margin:0 0 6px;font:700 31px/1.15 var(--sans)}
+.glass p{margin:0}
+.glass .n{font:400 62px/1.05 var(--imp);letter-spacing:.01em}
+.glass .m{opacity:.72;font-size:23px}
+.tag{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:10px;vertical-align:1px}
+.tb{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:15px 20px;align-items:center;font-size:24px;line-height:1.16}
+.tb .h{font-weight:700;font-size:24px}.tb .q{opacity:.72;font-size:22px}
+.tb .v{font-weight:700}
+#hud{pointer-events:none}
+#tl{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible}
+#chap{position:absolute;top:1006px;font:700 25px/1 var(--hand);color:var(--muted);white-space:nowrap;right:80px;text-align:right}
+</style></head><body data-theme="night">
+<div id="bg"></div>
+<div id="aur"><i></i><i></i><i></i></div>
+<div id="fx"></div>
+<div class="stage" id="back"><svg id="map" viewBox="0 0 1920 1080">
+  <g id="gK" style="opacity:0"><path id="pK" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.45)"/><g id="kL"></g></g>
+  <g id="gG" style="opacity:0"><path id="pG" fill="#b8ad98" stroke="#7d7566"/><path id="pI" fill="#fbfdff" style="opacity:0"/><g id="gL"></g></g>
+  <g id="aL"></g>
+</svg></div>
+<canvas id="dots"></canvas>
+<div class="vig"></div>
+<div class="stage" id="layer"></div>
+<div class="stage" id="hud"><svg id="tl" viewBox="0 0 1920 1080"></svg><div id="chap"></div></div>
+<script>/* motion-engine.js — zero-dependency motion kit for HTML decks & landing pages.
+   Ticker · scoped tweens · kinetic type with ghost motion blur · hand annotations ·
+   path drawing · counters · particle swarm with morphing · wipes · keyboard deck. */
+(function (g) {
+  const M = (g.Motion = {});
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  M.clamp = clamp; M.lerp = lerp; M.fast = false;
+
+  /* ---------- easing: each motion type gets its own curve ---------- */
+  const bounceOut = (t) => {
+    const n = 7.5625, d = 2.75;
+    if (t < 1 / d) return n * t * t;
+    if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75;
+    if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375;
+    return n * (t -= 2.625 / d) * t + 0.984375;
+  };
+  const E = (M.ease = {
+    linear: (t) => t,
+    in3: (t) => t * t * t,
+    in5: (t) => t ** 5,
+    out3: (t) => 1 - (1 - t) ** 3,
+    out5: (t) => 1 - (1 - t) ** 5,
+    expo: (t) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t)),
+    inOut3: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2),
+    inOut5: (t) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2),
+    back: (t, o = 1.7) => 1 + (o + 1) * (t - 1) ** 3 + o * (t - 1) ** 2,
+    bounce: bounceOut,
+    elastic: (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 2 ** (-9 * t) * Math.sin(((t * 10 - 0.75) * 2 * Math.PI) / 3) + 1),
+    spring: (t) => (t >= 1 ? 1 : 1 - Math.exp(-6.5 * t) * Math.cos(11 * t)),
+  });
+
+  /* ---------- ticker & scopes: everything dies with its scene ---------- */
+  const tasks = new Set();
+  let last = performance.now();
+  M.now = () => last;
+  function tick(now) {
+    last = now;
+    for (const t of [...tasks]) if (t(now) === false) tasks.delete(t);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  M.scope = function () {
+    const own = new Set();
+    const add = (fn) => {
+      const wrapped = (now) => { const r = fn(now); if (r === false) own.delete(wrapped); return r; };
+      own.add(wrapped); tasks.add(wrapped); return wrapped;
+    };
+    return {
+      anim(o) {
+        const { from = 0, to = 1, dur = 600, delay = 0, ease = E.out3, on, done } = o;
+        if (M.fast) { o.start && o.start(); on && on(to, 1); done && done(); return; }
+        const t0 = performance.now() + delay;
+        let started = false;
+        return add((now) => {
+          if (now < t0) return;
+          if (!started) { started = true; o.start && o.start(); }
+          const p = clamp((now - t0) / dur);
+          on && on(lerp(from, to, ease(p)), p);
+          if (p >= 1) { done && done(); return false; }
+        });
+      },
+      after(ms, fn) {
+        if (M.fast) { fn(); return; }
+        const t0 = performance.now() + ms;
+        return add((now) => { if (now >= t0) { fn(); return false; } });
+      },
+      /* a constant "alive" loop: fn(timeSeconds) */
+      loop(fn) { const t0 = performance.now(); return add((now) => { fn((now - t0) / 1000); }); },
+      kill() { own.forEach((t) => tasks.delete(t)); own.clear(); },
+    };
+  };
+
+  /* ---------- DOM helpers ---------- */
+  M.el = function (parent, tag = 'div', cls = '', html = '', style = '') {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html) e.innerHTML = html;
+    if (style) e.style.cssText = style;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  M.svg = function (parent, tag, attrs = {}) {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+
+  /* ---------- kinetic type ---------- */
+  M.split = function (el) {
+    const chars = [];
+    const walk = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((w) => {
+            if (!w) return;
+            if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const word = document.createElement('span');
+            word.style.cssText = 'display:inline-block;white-space:nowrap';
+            [...w].forEach((c) => {
+              const s = document.createElement('span');
+              s.className = 'ch'; s.textContent = c;
+              s.style.cssText = 'display:inline-block;will-change:transform';
+              word.appendChild(s); chars.push(s);
+            });
+            frag.appendChild(word);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+      });
+    };
+    walk(el);
+    el._chars = chars;
+    return chars;
+  };
+
+  /* banded ghost copies along velocity: the "smear" look of hand-made motion blur */
+  function ghost(ch, vx, vy) {
+    const sp = Math.hypot(vx, vy);
+    if (sp < 2) { if (ch._g) { ch.style.textShadow = ''; ch._g = 0; } return; }
+    const n = 6, parts = [];
+    for (let i = 1; i <= n; i++) {
+      const a = Math.round(55 * (1 - i / (n + 1)));
+      parts.push(`${(-vx * i * 0.42).toFixed(1)}px ${(-vy * i * 0.42).toFixed(1)}px 0 color-mix(in srgb,currentColor ${a}%,transparent)`);
+    }
+    ch.style.textShadow = parts.join(','); ch._g = 1;
+  }
+  function pose(ch, s) {
+    ch.style.transform = `translate(${s.x || 0}px,${s.y || 0}px) rotate(${s.r || 0}deg) rotateY(${s.ry || 0}deg) skewX(${s.k || 0}deg) scale(${s.sx ?? 1},${s.sy ?? 1})`;
+    if (s.o !== undefined) ch.style.opacity = s.o;
+  }
+  function chTween(S, ch, from, to, opt) {
+    let lx = from.x || 0, ly = from.y || 0;
+    pose(ch, from);
+    S.anim({
+      ...opt,
+      on(v, p) {
+        const s = {};
+        for (const k of new Set([...Object.keys(from), ...Object.keys(to)])) {
+          const dflt = k === 'sx' || k === 'sy' || k === 'o' ? 1 : 0;
+          const a = from[k] ?? dflt, b = to[k] ?? dflt;
+          s[k] = k === 'o' ? clamp(lerp(a, b, Math.min(1, p * (opt.oSpeed || 8)))) : lerp(a, b, v);
+        }
+        pose(ch, s);
+        ghost(ch, (s.x || 0) - lx, (s.y || 0) - ly);
+        lx = s.x || 0; ly = s.y || 0;
+        if (p >= 1) { ch.style.textShadow = ''; ch._g = 0; if (opt.clean !== false) ch.style.willChange = 'auto'; }
+      },
+    });
+  }
+
+  /* kinds: rise | fall | stretch | spin | snap | whip */
+  M.type = function (S, el, kind = 'rise', opts = {}) {
+    const chars = el._chars || M.split(el);
+    const { delay = 0 } = opts;
+    const H = el.offsetHeight || 100;
+    const lineH = parseFloat(getComputedStyle(el).fontSize) || H;
+    const center = chars.length / 2;
+    chars.forEach((ch, i) => {
+      const st = opts.stagger ?? { rise: 45, fall: 62, stretch: 0, spin: 70, snap: 0, whip: 26 }[kind] ?? 40;
+      const d = delay + i * st;
+      const P = { delay: d };
+      if (kind === 'rise') chTween(S, ch, { y: lineH * 1.05, r: 7, o: 0 }, { y: 0, r: 0, o: 1 }, { ...P, dur: opts.dur || 720, ease: (t) => E.back(t, 1.25) });
+      else if (kind === 'fall') chTween(S, ch, { y: -1000 - (i % 3) * 120, sy: 1.25, sx: 0.9, o: 0 }, { y: 0, sy: 1, sx: 1, o: 1 }, { ...P, dur: opts.dur || 980, ease: E.bounce, oSpeed: 40 });
+      else if (kind === 'stretch') chTween(S, ch, { x: (center - i) * (lineH * 0.42), sx: 0.05, sy: 1.25, o: 0 }, { x: 0, sx: 1, sy: 1, o: 1 }, { ...P, dur: opts.dur || 1150, ease: E.elastic, oSpeed: 30 });
+      else if (kind === 'spin') chTween(S, ch, { ry: 450, o: 0 }, { ry: 0, o: 1 }, { ...P, dur: opts.dur || 1050, ease: E.out5, oSpeed: 12 });
+      else if (kind === 'whip') chTween(S, ch, { x: (opts.dir || 1) * 1500, k: -28 * (opts.dir || 1), o: 0 }, { x: 0, k: 0, o: 1 }, { ...P, dur: opts.dur || 640, ease: E.expo, oSpeed: 30 });
+      else if (kind === 'snap') {
+        const j = { x: (i % 2 ? 1 : -1) * 26, y: (i % 3) * 9 - 9, r: i % 2 ? -3 : 3 };
+        pose(ch, { ...j, o: 0 });
+        S.after(d, () => pose(ch, { ...j, o: 1 }));
+        S.after(d + 84, () => pose(ch, { o: 1 }));
+      }
+    });
+    if (kind === 'spin') el.style.perspective = '900px';
+    return chars;
+  };
+
+  M.typeOut = function (S, el, kind = 'whip', opts = {}) {
+    const chars = el._chars || M.split(el);
+    const dir = opts.dir || -1;
+    chars.forEach((ch, i) => {
+      const d = (opts.delay || 0) + (opts.stagger ?? 14) * i;
+      if (kind === 'whip') chTween(S, ch, { x: 0, k: 0, o: 1 }, { x: dir * 1700, k: 26 * -dir, o: 1 }, { delay: d, dur: opts.dur || 460, ease: E.in3, clean: false });
+      else if (kind === 'drop') chTween(S, ch, { y: 0, r: 0, o: 1 }, { y: 1200, r: i % 2 ? 14 : -14, o: 1 }, { delay: d, dur: opts.dur || 560, ease: E.in3, clean: false });
+    });
+  };
+
+  /* ---------- pop for cards: spring scale ---------- */
+  M.pop = function (S, el, opts = {}) {
+    const { delay = 0, dur = 900, from = 0.72, y = 40, done } = opts;
+    el.style.opacity = 0;
+    S.anim({
+      delay, dur, ease: E.spring,
+      start() { el.style.opacity = 1; },
+      on(v) { const s = lerp(from, 1, v); el.style.transform = `translateY(${lerp(y, 0, v)}px) scale(${s})`; },
+      done() { el.style.opacity = 1; el.style.transform = ''; done && done(); },
+    });
+  };
+
+  /* ---------- line drawing ---------- */
+  M.draw = function (S, path, opts = {}) {
+    const L = path.getTotalLength();
+    path.style.strokeDasharray = `${L} ${L}`;
+    path.style.strokeDashoffset = L;
+    S.anim({
+      dur: opts.dur || 1200, delay: opts.delay || 0, ease: opts.ease || E.inOut3,
+      on(v) { path.style.strokeDashoffset = L * (1 - v); },
+      done() { if (!opts.keepDash) { path.style.strokeDasharray = 'none'; path.style.strokeDashoffset = 0; } opts.done && opts.done(); },
+    });
+    return L;
+  };
+
+  /* ---------- hand-written annotation: arrives AFTER the event it explains ---------- */
+  M.note = function (S, parent, o) {
+    const { x, y, text, color = 'currentColor', size = 36, rot = -3, delay = 0, arrow, cls = '' } = o;
+    const n = M.el(parent, 'div', 'hand ' + cls, text, `position:absolute;left:${x}px;top:${y}px;color:${color};font-size:${size}px;transform:rotate(${rot}deg);white-space:nowrap;line-height:1.15`);
+    n.style.clipPath = 'inset(-30% 100% -30% -2%)';
+    S.anim({
+      delay, dur: Math.max(380, text.length * 34), ease: E.linear,
+      on(v) { n.style.clipPath = `inset(-30% ${(1 - v) * 100}% -30% -2%)`; },
+      done() { n.style.clipPath = 'none'; },
+    });
+    if (arrow) {
+      const [ax, ay] = arrow.from, [bx, by] = arrow.to, bend = arrow.bend ?? 0.25;
+      const mx = (ax + bx) / 2 - (by - ay) * bend, my = (ay + by) / 2 + (bx - ax) * bend;
+      const svg = M.svg(parent, 'svg', { style: 'position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;pointer-events:none' });
+      const common = { fill: 'none', stroke: color, 'stroke-width': arrow.width || 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+      const p = M.svg(svg, 'path', { ...common, d: `M${ax} ${ay} Q${mx} ${my} ${bx} ${by}` });
+      const ang = Math.atan2(by - my, bx - mx), h = 16;
+      const head = M.svg(svg, 'path', { ...common, d: `M${bx - h * Math.cos(ang - 0.5)} ${by - h * Math.sin(ang - 0.5)} L${bx} ${by} L${bx - h * Math.cos(ang + 0.5)} ${by - h * Math.sin(ang + 0.5)}` });
+      head.style.opacity = 0;
+      M.draw(S, p, { delay: delay + 180, dur: 460, ease: E.inOut3, done() { head.style.opacity = 1; } });
+    }
+    return n;
+  };
+
+  /* ---------- counters ---------- */
+  M.fmt = (v, dec = 0) => v.toLocaleString('ru-RU', { minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/ /g, ' ');
+  M.count = function (S, el, to, opts = {}) {
+    const { from = 0, dec = 0, dur = 1500, delay = 0, suffix = '', prefix = '' } = opts;
+    el.textContent = prefix + M.fmt(from, dec) + suffix;
+    S.anim({ delay, dur, from, to, ease: E.out5, on(v) { el.textContent = prefix + M.fmt(v, dec) + suffix; } });
+  };
+
+  /* ---------- swarm: persistent particles that morph across scenes ---------- */
+  M.swarm = function (canvas, n, palette) {
+    const ctx = canvas.getContext('2d');
+    const f = () => new Float32Array(n);
+    const x = f(), y = f(), ax = f(), ay = f(), bx = f(), by = f(), t0 = f(), du = f(), s = f(), sa = f(), sb = f(), ph = f(), arc = f(), lx = f(), ly = f();
+    const pal = new Uint8Array(n);
+    const base = performance.now();
+    const clock = () => performance.now() - base;
+    for (let i = 0; i < n; i++) {
+      x[i] = ax[i] = bx[i] = lx[i] = Math.random() * 1920;
+      y[i] = ay[i] = by[i] = ly[i] = Math.random() * 1080;
+      du[i] = 1; ph[i] = Math.random() * 6.283; arc[i] = Math.random() - 0.5;
+    }
+    const sw = {
+      n, x, y, palette: palette.map((c) => ({ ...c })), wander: 2.2, live: null, ease: E.inOut3, arcAmt: 0.35,
+      /* fn(i) -> {x,y,s,p} — any field may be omitted */
+      morph(fn, o = {}) {
+        const { dur = 1200, stagger = 0, jitter = 0.35, ease } = o;
+        if (ease) sw.ease = ease;
+        if (o.arc !== undefined) sw.arcAmt = o.arc;
+        const now = clock();
+        for (let i = 0; i < n; i++) {
+          const t = fn(i) || {};
+          ax[i] = x[i]; ay[i] = y[i]; sa[i] = s[i];
+          if (t.x !== undefined) bx[i] = t.x;
+          if (t.y !== undefined) by[i] = t.y;
+          if (t.s !== undefined) sb[i] = t.s;
+          if (t.p !== undefined) pal[i] = t.p;
+          const st = typeof stagger === 'function' ? stagger(i) : stagger * Math.random();
+          t0[i] = now + st;
+          du[i] = dur * (1 + jitter * (ph[i] / 6.283 - 0.5));
+          if (M.fast) { t0[i] = now - 1e5; x[i] = ax[i] = lx[i] = bx[i]; y[i] = ay[i] = ly[i] = by[i]; s[i] = sa[i] = sb[i]; }
+        }
+      },
+      /* retune a palette colour smoothly */
+      tint(idx, c, S, dur = 900) {
+        const p = sw.palette[idx], from = { ...p };
+        S.anim({ dur, ease: E.inOut3, on(v) { for (const k in c) p[k] = lerp(from[k] ?? c[k], c[k], v); } });
+      },
+      resize() {
+        const v = M.view, d = Math.min(2, devicePixelRatio || 1);
+        canvas.width = innerWidth * d; canvas.height = innerHeight * d;
+        canvas.style.width = innerWidth + 'px'; canvas.style.height = innerHeight + 'px';
+        sw._m = [v.k * d, 0, 0, v.k * d, v.ox * d, v.oy * d];
+      },
+    };
+    const offs = [0, 0];
+    (function draw() {
+      const now = clock(), sec = now / 1000;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (sw._m) ctx.setTransform(...sw._m);
+      const P = sw.palette, ease = sw.ease, wa = sw.wander, live = sw.live;
+      const paths = P.map(() => new Path2D()), streaks = P.map(() => new Path2D()), glows = P.map(() => new Path2D());
+      for (let i = 0; i < n; i++) {
+        const p = clamp((now - t0[i]) / du[i]), e = ease(p);
+        let nx = ax[i] + (bx[i] - ax[i]) * e, ny = ay[i] + (by[i] - ay[i]) * e;
+        if (p < 1 && sw.arcAmt) {
+          const dx = bx[i] - ax[i], dy = by[i] - ay[i], m = Math.sin(Math.PI * e) * arc[i] * sw.arcAmt;
+          nx += -dy * m; ny += dx * m;
+        }
+        s[i] = sa[i] + (sb[i] - sa[i]) * e;
+        x[i] = nx; y[i] = ny;
+        if (s[i] < 0.05) { lx[i] = nx; ly[i] = ny; continue; }
+        let dxx = wa * Math.sin(sec * 0.9 + ph[i] * 3), dyy = wa * Math.cos(sec * 0.7 + ph[i] * 5);
+        if (live) { live(i, sec, offs); dxx += offs[0]; dyy += offs[1]; }
+        const px = nx + dxx, py = ny + dyy, vx = px - lx[i], vy = py - ly[i], q = pal[i], r = s[i];
+        if (vx * vx + vy * vy > 30) { streaks[q].moveTo(px - vx * 1.4, py - vy * 1.4); streaks[q].lineTo(px, py); }
+        else { paths[q].moveTo(px + r, py); paths[q].arc(px, py, r, 0, 6.2832); }
+        if (P[q].glow) { glows[q].moveTo(px + r * 3, py); glows[q].arc(px, py, r * 3, 0, 6.2832); }
+        lx[i] = px; ly[i] = py;
+      }
+      P.forEach((c, q) => {
+        const col = `rgba(${c.r | 0},${c.g | 0},${c.b | 0},`;
+        if (c.glow) { ctx.fillStyle = col + c.a * c.glow + ')'; ctx.fill(glows[q]); }
+        ctx.fillStyle = col + c.a + ')'; ctx.fill(paths[q]);
+        ctx.strokeStyle = col + c.a * 0.75 + ')'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.stroke(streaks[q]);
+      });
+      requestAnimationFrame(draw);
+    })();
+    return sw;
+  };
+
+  /* ---------- colour wipes: the wipe lives UNDER the particles, so objects survive the cut ---------- */
+  M.wipe = function (S, host, kind, o) {
+    const { color, dur = 760, done } = o;
+    if (M.fast) { done && done(); return; }
+    const v = M.view, W = innerWidth, H = innerHeight;
+    const cx = (o.x ?? 960) * v.k + v.ox, cy = (o.y ?? 540) * v.k + v.oy;
+    if (kind === 'iris') {
+      const e = M.el(host, 'div', '', '', `position:absolute;inset:0;background:${color}`);
+      const R = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 10;
+      e.style.clipPath = `circle(0px at ${cx}px ${cy}px)`;
+      S.anim({ dur, ease: E.inOut5, on(t) { e.style.clipPath = `circle(${t * R}px at ${cx}px ${cy}px)`; }, done() { done && done(); e.remove(); } });
+    } else if (kind === 'shutter') {
+      const n = o.n || 9, bars = [];
+      for (let i = 0; i < n; i++) {
+        const b = M.el(host, 'div', '', '', `position:absolute;left:${(i / n) * 100}%;width:${100 / n + 0.2}%;top:0;bottom:0;background:${color};transform:scaleY(0);transform-origin:${i % 2 ? 'top' : 'bottom'}`);
+        bars.push(b);
+        S.anim({ delay: i * 42, dur, ease: E.inOut5, on(t) { b.style.transform = `scaleY(${t})`; } });
+      }
+      S.after(dur + n * 42, () => { done && done(); bars.forEach((b) => b.remove()); });
+    } else if (kind === 'slash') {
+      const e = M.el(host, 'div', '', '', `position:absolute;inset:0;background:${color}`);
+      const dir = o.dir || 1;
+      S.anim({
+        dur, ease: E.inOut5,
+        on(t) {
+          const a = lerp(-40, 120, t), b = a + 30;
+          e.style.clipPath = dir > 0 ? `polygon(0 0,${b}% 0,${a}% 100%,0 100%)` : `polygon(100% 0,${100 - b}% 0,${100 - a}% 100%,100% 100%)`;
+        },
+        done() { done && done(); e.remove(); },
+      });
+    }
+  };
+
+  /* ---------- stage fit: fixed 1920×1080 logic, full-bleed canvas ---------- */
+  M.fit = function (stages, swarm) {
+    const go = () => {
+      const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+      const ox = (innerWidth - 1920 * k) / 2, oy = (innerHeight - 1080 * k) / 2;
+      M.view = { k, ox, oy };
+      stages.forEach((s) => { s.style.transform = `translate(${ox}px,${oy}px) scale(${k})`; });
+      swarm && swarm.resize();
+    };
+    addEventListener('resize', go); go();
+  };
+
+  /* ---------- deck: → ↓ Space PgDn next · ← ↑ PgUp back · F fullscreen · Home/End ---------- */
+  M.deck = function ({ scenes, layer, onShow }) {
+    let i = -1, k = 0, cur = null; let lastAdvance = performance.now();
+    function build(idx, upto, instant, dir) {
+      const scene = scenes[idx];
+      const c = { S: M.scope(), root: M.el(layer, 'div', 'scene', '', 'position:absolute;inset:0'), scene, i: idx, dir };
+      const old = cur;
+      if (old) {
+        if (instant) { old.S.kill(); old.root.remove(); }
+        else {
+          old.scene.leave && old.scene.leave(old);
+          old.root.style.pointerEvents = 'none';
+          setTimeout(() => { old.S.kill(); old.root.remove(); }, old.scene.leaveMs || 800);
+        }
+      }
+      cur = c;
+      M.fast = !!instant;
+      scene.enter && scene.enter(c);
+      for (let s = 0; s < upto; s++) scene.steps[s] && scene.steps[s](c);
+      M.fast = false;
+      i = idx; k = upto;
+      show();
+    }
+    function show() {
+      lastAdvance=performance.now();
+      history.replaceState(null, '', `#${i}.${k}`);
+      onShow && onShow(i, k, scenes[i]);
+    }
+    function next() {
+      const sc = scenes[i];
+      if (k < (sc.steps || []).length) { sc.steps[k](cur); k++; show(); }
+      else if (i < scenes.length - 1) build(i + 1, 0, false, 1);
+    }
+    function prev() {
+      if (k > 0) build(i, k - 1, true, -1);
+      else if (i > 0) build(i - 1, (scenes[i - 1].steps || []).length, true, -1);
+    }
+    function full() {
+      const d = document, r = d.documentElement;
+      if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      else (r.requestFullscreen || r.webkitRequestFullscreen).call(r);
+    }
+    addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const key = e.key;
+      if (key === 'ArrowRight' || key === 'ArrowDown' || key === ' ' || key === 'PageDown' || key === 'Enter') { e.preventDefault(); next(); }
+      else if (key === 'ArrowLeft' || key === 'ArrowUp' || key === 'PageUp' || key === 'Backspace') { e.preventDefault(); prev(); }
+      else if (key === 'f' || key === 'F' || key === 'а' || key === 'А') { e.preventDefault(); full(); }
+      else if (key === 'Home') build(0, 0, true, -1);
+      else if (key === 'End') build(scenes.length - 1, (scenes[scenes.length - 1].steps || []).length, true, 1);
+    });
+    let idle;
+    addEventListener('mousemove', () => {
+      document.body.style.cursor = '';
+      clearTimeout(idle);
+      idle = setTimeout(() => (document.body.style.cursor = 'none'), 1800);
+    });
+    const m = location.hash.match(/#(\d+)\.(\d+)/);
+    if (m) build(clamp(+m[1], 0, scenes.length - 1), +m[2], true, 1);
+    else build(0, 0, false, 1);
+    
+    // Portfolio autoplay: one timer, manual controls, no advancing in hidden tabs.
+    let auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const toggleAuto=document.createElement('button');toggleAuto.type='button';toggleAuto.style.cssText='position:fixed;z-index:9999;right:12px;bottom:12px;padding:8px 12px;border:1px solid #ffffff50;border-radius:99px;background:#101820b8;color:white;font:12px system-ui;backdrop-filter:blur(8px);cursor:pointer';
+    const updateAuto=()=>{toggleAuto.textContent=auto?'Ⅱ Автопоказ':'▶ Автопоказ';toggleAuto.setAttribute('aria-label',auto?'Приостановить автопоказ':'Возобновить автопоказ');};
+    toggleAuto.onclick=()=>{auto=!auto;lastAdvance=performance.now();updateAuto()};document.body.appendChild(toggleAuto);updateAuto();
+    setInterval(()=>{if(!auto||document.hidden||document.querySelector('#lb.on'))return;const steps=(scenes[i].steps||[]).length;const delay=k<steps?8500:13000;if(performance.now()-lastAdvance<delay)return;if(i===scenes.length-1&&k>=steps)build(0,0,false,1);else next();},500);
+
+    return { next, prev, go: (a, b = 0) => build(a, b, true, 1), get pos() { return [i, k]; } };
+  };
+})(window);
+</script>
+<script>
+const GEO={"kola": [[[964.0, 966.2], [910.0, 959.5], [893.0, 952.8], [882.0, 951.2], [870.0, 945.2], [860.3, 935.0], [848.0, 927.8], [812.0, 914.8], [799.0, 912.5], [788.0, 913.5], [777.0, 910.6], [768.0, 912.2], [754.0, 905.8], [710.0, 897.2], [700.0, 891.8], [687.0, 890.2], [673.0, 883.2], [666.3, 875.0], [654.7, 869.0], [629.0, 842.5], [625.0, 840.8], [618.0, 841.8], [598.0, 856.2], [589.0, 855.3], [585.8, 852.0], [578.2, 830.0], [575.0, 826.8], [566.0, 824.8], [559.0, 826.4], [550.0, 822.8], [534.0, 820.2], [530.7, 817.0], [526.2, 805.0], [516.0, 793.8], [507.0, 792.5], [482.0, 795.5], [465.0, 782.5], [438.8, 750.0], [436.8, 739.0], [447.0, 732.5], [449.9, 727.0], [447.0, 718.7], [441.0, 714.8], [434.5, 718.0], [432.0, 725.1], [424.0, 726.8], [420.8, 730.0], [416.1, 742.0], [418.5, 752.0], [412.6, 767.0], [414.5, 773.0], [426.5, 784.0], [433.0, 793.5], [445.0, 796.8], [451.2, 802.0], [452.4, 808.0], [450.2, 819.0], [435.5, 837.0], [430.0, 841.2], [420.0, 841.8], [411.0, 846.5], [402.0, 845.1], [394.0, 846.9], [388.5, 844.0], [387.8, 839.0], [396.0, 831.3], [398.9, 824.0], [398.0, 820.7], [389.5, 811.0], [391.5, 791.0], [388.0, 786.8], [376.0, 783.3], [374.2, 768.0], [368.0, 764.1], [348.0, 769.5], [345.1, 775.0], [346.0, 783.3], [326.5, 794.0], [322.2, 808.0], [311.0, 817.2], [269.0, 817.5], [137.0, 829.5], [129.0, 827.3], [105.8, 785.0], [102.8, 767.0], [107.7, 750.0], [144.8, 680.0], [181.2, 629.0], [185.5, 613.0], [188.2, 586.0], [186.5, 582.0], [156.8, 551.0], [131.3, 497.0], [126.0, 489.5], [116.0, 482.7], [67.8, 461.0], [47.5, 386.0], [49.8, 375.0], [72.2, 330.0], [79.4, 305.0], [78.0, 299.7], [70.0, 291.5], [58.0, 287.7], [56.3, 284.0], [68.0, 274.8], [79.3, 270.0], [93.2, 256.0], [93.2, 250.0], [85.5, 243.0], [82.5, 237.0], [83.8, 211.0], [91.0, 199.7], [118.2, 167.0], [128.9, 142.0], [115.8, 109.0], [113.2, 96.0], [108.5, 85.0], [88.0, 72.8], [43.7, 51.0], [40.0, 36.7], [20.5, 26.0], [12.7, 12.0], [13.0, 7.9], [17.0, 6.5], [153.0, 6.8], [155.9, 10.0], [154.8, 19.0], [161.0, 25.2], [165.0, 25.7], [174.0, 22.8], [182.3, 27.0], [186.0, 33.5], [191.0, 35.9], [199.0, 31.8], [210.0, 30.3], [215.5, 38.0], [226.0, 47.2], [245.0, 49.8], [254.0, 53.9], [262.0, 51.6], [277.0, 58.2], [300.0, 62.8], [316.0, 78.5], [321.0, 80.2], [333.0, 78.2], [336.0, 75.3], [339.2, 62.0], [337.5, 50.0], [339.7, 42.0], [343.0, 38.8], [354.0, 39.4], [360.5, 36.0], [362.4, 31.0], [356.8, 20.0], [356.8, 15.0], [360.0, 7.9], [369.0, 6.8], [389.0, 30.5], [399.0, 31.8], [410.5, 39.0], [414.2, 45.0], [414.8, 51.0], [418.0, 54.2], [424.0, 56.5], [434.0, 54.6], [449.0, 57.8], [461.0, 66.2], [467.0, 66.8], [470.2, 70.0], [468.3, 94.0], [461.0, 103.5], [449.0, 111.2], [443.0, 112.2], [412.0, 100.3], [405.5, 103.0], [404.1, 107.0], [406.8, 122.0], [415.0, 129.2], [422.0, 131.9], [429.0, 130.5], [445.0, 133.8], [453.0, 138.2], [462.0, 137.8], [464.7, 140.0], [466.5, 147.0], [472.0, 150.2], [487.0, 143.8], [499.0, 145.8], [505.7, 152.0], [502.1, 170.0], [503.5, 174.0], [508.0, 176.7], [522.0, 174.1], [529.0, 176.2], [540.0, 173.5], [577.0, 178.5], [585.0, 180.7], [592.0, 188.2], [603.0, 190.8], [611.0, 196.2], [642.0, 202.4], [648.0, 200.5], [653.0, 190.7], [663.0, 183.8], [682.0, 184.3], [685.2, 190.0], [680.8, 196.0], [679.5, 202.0], [684.0, 209.5], [690.0, 211.4], [697.0, 209.1], [704.0, 211.9], [715.0, 206.8], [719.0, 207.8], [724.3, 210.0], [738.0, 225.2], [754.3, 232.0], [757.8, 242.0], [760.7, 245.0], [779.0, 252.8], [798.0, 265.9], [802.0, 271.5], [815.0, 279.5], [829.7, 294.0], [841.0, 298.9], [845.5, 307.0], [855.0, 312.9], [863.7, 324.0], [885.0, 332.9], [907.0, 357.7], [920.5, 382.0], [930.3, 387.0], [936.5, 396.0], [943.5, 400.0], [953.0, 415.5], [958.0, 417.2], [972.0, 414.8], [985.0, 427.2], [997.3, 432.0], [1004.0, 444.5], [1028.0, 466.5], [1038.0, 472.5], [1054.7, 491.0], [1069.0, 494.4], [1075.0, 491.5], [1077.2, 487.0], [1076.2, 483.0], [1068.1, 470.0], [1072.0, 466.6], [1077.0, 468.5], [1089.2, 480.0], [1090.8, 489.0], [1096.5, 503.0], [1103.0, 507.7], [1114.0, 522.5], [1129.3, 533.0], [1133.2, 538.0], [1134.5, 544.0], [1130.6, 554.0], [1134.0, 560.5], [1139.0, 562.2], [1147.0, 555.8], [1155.0, 553.8], [1157.7, 556.0], [1160.5, 564.0], [1169.7, 573.0], [1180.0, 573.5], [1185.1, 576.0], [1191.2, 586.0], [1193.5, 594.0], [1193.2, 602.0], [1187.8, 615.0], [1189.8, 631.0], [1199.2, 643.0], [1202.4, 650.0], [1198.8, 687.0], [1203.0, 693.2], [1207.0, 694.4], [1215.0, 692.1], [1219.0, 694.7], [1221.5, 701.0], [1219.6, 709.0], [1224.4, 719.0], [1219.5, 731.0], [1221.2, 746.0], [1216.8, 752.0], [1214.2, 768.0], [1204.2, 794.0], [1164.8, 843.0], [1161.3, 858.0], [1151.5, 867.0], [1148.0, 875.3], [1135.0, 888.2], [1122.0, 893.5], [1104.0, 913.2], [1065.0, 933.2], [1048.0, 937.8], [1041.3, 945.0], [1035.0, 948.2], [1010.0, 955.4], [1003.0, 953.8], [964.0, 966.2]]], "gr": [[[1321.1, 1386.9], [1310.9, 1386.9], [1290.6, 1375.4], [1285.9, 1374.9], [1280.5, 1378.4], [1269.3, 1368.8], [1272.0, 1350.8], [1262.5, 1341.5], [1258.5, 1344.5], [1251.6, 1361.3], [1240.6, 1361.6], [1234.4, 1358.1], [1232.0, 1346.7], [1238.3, 1339.5], [1247.9, 1338.3], [1249.2, 1334.1], [1231.2, 1329.1], [1225.8, 1324.1], [1212.5, 1323.9], [1205.5, 1328.3], [1196.9, 1329.6], [1191.8, 1325.0], [1189.0, 1320.3], [1191.0, 1316.4], [1190.8, 1281.2], [1171.1, 1279.1], [1165.4, 1273.4], [1158.8, 1260.9], [1159.6, 1256.2], [1151.7, 1245.3], [1157.6, 1234.4], [1145.4, 1220.3], [1145.7, 1205.5], [1142.0, 1186.7], [1129.4, 1175.0], [1126.7, 1154.7], [1121.9, 1147.5], [1114.8, 1147.0], [1107.0, 1142.5], [1095.2, 1129.7], [1093.6, 1107.8], [1098.9, 1099.2], [1114.9, 1084.4], [1112.6, 1075.0], [1117.3, 1065.6], [1113.8, 1060.2], [1117.0, 1055.5], [1109.4, 1048.3], [1098.2, 1046.1], [1093.6, 1038.3], [1099.6, 1018.0], [1092.8, 995.3], [1096.7, 975.8], [1101.4, 968.0], [1099.2, 963.7], [1090.3, 958.6], [1087.8, 939.8], [1099.2, 929.1], [1107.2, 914.1], [1108.8, 901.6], [1113.2, 892.2], [1111.9, 888.3], [1120.1, 876.6], [1113.1, 875.8], [1110.3, 869.5], [1114.8, 865.8], [1120.3, 869.1], [1129.1, 860.9], [1130.3, 858.6], [1126.4, 851.6], [1129.3, 841.4], [1134.4, 837.7], [1146.1, 838.2], [1151.7, 844.5], [1152.3, 852.7], [1164.1, 855.0], [1175.9, 839.1], [1176.7, 834.4], [1164.1, 826.0], [1163.6, 814.8], [1160.2, 810.8], [1141.4, 815.5], [1134.4, 823.8], [1128.9, 824.5], [1125.0, 815.4], [1117.0, 808.6], [1118.1, 800.0], [1109.0, 793.8], [1106.2, 785.9], [1109.2, 782.0], [1108.4, 777.3], [1114.7, 769.5], [1114.5, 757.8], [1125.0, 752.2], [1134.7, 754.7], [1124.6, 734.4], [1131.0, 726.6], [1138.3, 725.4], [1153.1, 732.2], [1163.3, 732.7], [1175.8, 749.8], [1178.7, 746.9], [1173.6, 741.4], [1179.5, 735.9], [1171.0, 728.9], [1174.1, 723.4], [1173.0, 716.4], [1162.5, 714.7], [1157.9, 710.2], [1157.7, 700.8], [1162.4, 694.5], [1154.4, 686.7], [1158.9, 678.1], [1151.2, 684.4], [1150.1, 689.8], [1145.3, 694.7], [1130.5, 696.4], [1118.6, 689.1], [1115.3, 673.4], [1120.1, 665.6], [1118.6, 660.9], [1124.4, 655.5], [1118.7, 647.7], [1126.9, 640.6], [1127.7, 629.7], [1123.4, 619.3], [1112.5, 619.4], [1109.8, 617.2], [1109.8, 609.4], [1118.9, 603.9], [1119.2, 570.3], [1125.9, 564.8], [1124.6, 560.2], [1131.3, 555.5], [1128.7, 546.9], [1132.8, 543.8], [1138.9, 544.5], [1137.5, 534.9], [1131.2, 539.7], [1126.4, 535.2], [1128.7, 529.7], [1136.3, 528.1], [1138.1, 521.1], [1135.9, 516.1], [1125.2, 509.4], [1143.6, 494.5], [1127.3, 475.9], [1129.0, 470.3], [1121.7, 460.9], [1131.6, 451.6], [1129.1, 443.8], [1118.8, 433.0], [1117.3, 423.4], [1107.8, 414.3], [1105.1, 407.8], [1085.9, 398.8], [1082.8, 389.7], [1076.6, 389.7], [1068.0, 399.0], [1065.5, 396.9], [1067.2, 386.6], [1059.4, 391.3], [1051.6, 389.2], [1047.7, 392.0], [1044.4, 388.3], [1048.0, 379.7], [1044.5, 378.0], [1039.1, 381.9], [1032.8, 373.8], [1027.3, 375.6], [1025.0, 385.8], [1007.4, 369.5], [1008.0, 363.3], [1002.8, 354.7], [1006.4, 347.7], [1003.8, 342.2], [1007.8, 338.8], [1010.9, 341.0], [1011.9, 343.8], [1008.8, 347.7], [1010.9, 349.6], [1018.6, 344.5], [999.9, 322.7], [1001.2, 307.0], [1014.1, 304.5], [1024.4, 308.6], [1028.9, 314.2], [1033.6, 308.4], [1040.6, 307.9], [1052.3, 310.8], [1060.2, 316.2], [1069.4, 308.6], [1065.6, 304.0], [1057.0, 307.3], [1035.2, 304.8], [1026.6, 299.1], [1022.7, 300.3], [1010.2, 294.7], [1003.9, 295.5], [995.8, 285.2], [1000.0, 281.7], [1010.9, 290.2], [1015.6, 288.2], [1022.7, 293.1], [1025.1, 291.4], [1026.4, 279.7], [1019.4, 273.4], [1022.8, 264.8], [1017.0, 256.2], [1017.8, 251.6], [1014.7, 245.3], [1019.9, 236.7], [1029.7, 228.8], [1066.4, 228.5], [1075.0, 221.7], [1082.0, 220.5], [1107.8, 227.7], [1123.4, 219.1], [1128.3, 211.7], [1128.8, 201.6], [1137.8, 196.9], [1132.8, 188.7], [1117.2, 178.3], [1118.0, 167.0], [1125.0, 160.0], [1147.9, 148.4], [1158.6, 138.1], [1165.6, 136.9], [1171.9, 132.2], [1178.1, 132.7], [1186.7, 138.6], [1188.9, 131.2], [1194.7, 125.0], [1194.4, 110.2], [1200.8, 104.5], [1222.7, 93.9], [1257.8, 89.5], [1263.3, 94.8], [1268.8, 93.2], [1273.0, 96.9], [1280.3, 117.2], [1286.7, 123.3], [1290.2, 119.5], [1281.9, 105.5], [1281.2, 86.7], [1285.9, 83.7], [1300.8, 85.6], [1304.3, 89.1], [1302.2, 96.1], [1325.8, 128.0], [1327.7, 125.0], [1320.8, 111.7], [1321.4, 107.8], [1310.8, 98.4], [1306.9, 82.0], [1321.9, 75.4], [1341.4, 76.9], [1348.0, 73.4], [1315.6, 69.1], [1307.8, 75.1], [1302.3, 69.2], [1309.4, 65.9], [1314.6, 58.6], [1335.2, 47.1], [1346.9, 46.4], [1361.7, 41.6], [1367.2, 35.8], [1372.7, 36.8], [1376.6, 31.7], [1393.8, 24.9], [1417.2, 23.8], [1423.4, 20.8], [1451.6, 28.8], [1454.2, 32.0], [1453.1, 36.9], [1460.2, 40.3], [1465.6, 48.8], [1482.0, 50.6], [1493.6, 58.6], [1491.0, 76.6], [1482.0, 80.9], [1474.2, 90.8], [1445.3, 99.8], [1442.5, 103.9], [1443.8, 106.4], [1468.0, 97.8], [1480.5, 97.0], [1485.9, 91.1], [1499.4, 86.7], [1507.8, 77.5], [1519.5, 87.4], [1520.9, 85.9], [1516.8, 78.9], [1519.5, 74.9], [1534.4, 93.6], [1542.6, 76.6], [1552.3, 70.7], [1572.7, 69.4], [1586.7, 74.1], [1593.9, 79.7], [1588.7, 93.0], [1590.8, 106.2], [1581.7, 112.5], [1589.1, 118.5], [1590.8, 124.2], [1582.0, 138.6], [1568.9, 142.2], [1583.6, 145.2], [1587.9, 150.8], [1586.9, 161.7], [1577.5, 168.8], [1586.1, 175.8], [1586.9, 193.0], [1575.4, 198.4], [1573.0, 207.8], [1575.8, 212.9], [1587.6, 221.1], [1585.0, 235.2], [1589.1, 238.9], [1593.8, 237.9], [1597.8, 246.1], [1595.3, 250.1], [1587.5, 247.8], [1581.7, 251.6], [1588.1, 291.4], [1594.5, 291.5], [1599.2, 286.9], [1610.2, 292.3], [1614.8, 291.1], [1624.5, 304.7], [1612.9, 313.3], [1612.1, 317.2], [1627.3, 320.9], [1632.8, 314.2], [1644.5, 322.4], [1649.4, 332.8], [1650.1, 349.2], [1653.7, 360.2], [1668.1, 380.5], [1668.1, 384.4], [1664.8, 386.3], [1645.7, 364.8], [1645.5, 357.8], [1640.6, 348.9], [1635.9, 350.9], [1632.0, 347.5], [1625.8, 348.3], [1618.4, 363.3], [1635.2, 370.8], [1639.1, 376.9], [1645.7, 378.9], [1650.3, 387.5], [1647.7, 392.3], [1656.6, 396.9], [1668.1, 412.5], [1674.3, 432.8], [1669.5, 437.6], [1660.2, 431.4], [1656.4, 435.2], [1663.1, 442.2], [1669.5, 442.8], [1677.7, 450.0], [1678.1, 461.3], [1684.4, 456.1], [1693.0, 454.1], [1697.7, 449.1], [1701.4, 451.6], [1696.3, 464.1], [1697.0, 478.9], [1670.5, 501.6], [1675.0, 504.8], [1692.2, 503.5], [1694.1, 506.2], [1692.8, 514.8], [1698.8, 527.3], [1683.6, 534.8], [1675.0, 549.4], [1658.8, 551.6], [1670.3, 561.9], [1683.6, 562.1], [1686.7, 564.6], [1692.3, 575.8], [1682.2, 581.2], [1692.2, 584.2], [1698.0, 589.8], [1693.9, 596.1], [1699.4, 607.8], [1695.3, 611.1], [1687.5, 610.3], [1676.6, 603.7], [1662.5, 602.7], [1656.2, 598.1], [1651.7, 603.1], [1657.0, 607.2], [1694.5, 618.6], [1702.3, 627.4], [1707.0, 626.2], [1710.0, 629.7], [1710.0, 635.9], [1706.2, 642.2], [1708.6, 643.3], [1715.6, 637.4], [1718.8, 639.6], [1734.7, 669.5], [1734.1, 673.4], [1739.2, 678.9], [1741.0, 687.5], [1741.0, 694.5], [1738.3, 698.0], [1727.3, 699.1], [1716.4, 705.8], [1707.8, 705.8], [1694.5, 698.8], [1687.3, 690.6], [1682.8, 680.2], [1671.9, 669.9], [1666.4, 672.0], [1660.9, 670.0], [1664.5, 688.3], [1674.0, 703.9], [1660.8, 717.2], [1657.2, 723.4], [1659.5, 728.1], [1656.2, 732.8], [1660.9, 733.2], [1675.8, 716.6], [1679.7, 719.4], [1710.9, 722.2], [1723.4, 720.5], [1738.3, 711.9], [1741.0, 719.5], [1732.7, 729.7], [1732.1, 738.3], [1723.3, 751.6], [1722.8, 757.0], [1716.9, 760.2], [1718.1, 764.1], [1710.6, 771.9], [1701.7, 795.3], [1684.8, 821.9], [1677.1, 823.4], [1668.8, 834.0], [1647.4, 846.9], [1621.1, 868.9], [1614.8, 866.1], [1608.6, 876.7], [1598.4, 880.0], [1578.9, 879.5], [1579.1, 893.0], [1569.9, 897.7], [1556.9, 918.0], [1560.0, 928.1], [1556.4, 936.7], [1557.4, 941.4], [1548.3, 954.7], [1549.3, 963.3], [1546.2, 971.1], [1529.7, 997.3], [1518.8, 999.8], [1514.2, 1010.2], [1504.4, 1021.9], [1505.1, 1026.6], [1496.9, 1027.8], [1492.8, 1032.0], [1491.0, 1039.8], [1482.8, 1044.4], [1476.6, 1041.9], [1467.2, 1044.9], [1460.9, 1040.8], [1433.6, 1052.2], [1425.8, 1048.3], [1422.0, 1053.9], [1430.0, 1063.3], [1421.8, 1069.5], [1424.0, 1073.4], [1422.7, 1076.0], [1416.4, 1080.3], [1400.5, 1082.0], [1407.2, 1090.6], [1409.8, 1103.9], [1414.9, 1109.4], [1409.4, 1120.7], [1404.7, 1118.7], [1402.5, 1120.3], [1402.2, 1131.2], [1406.3, 1135.9], [1403.6, 1143.8], [1406.6, 1151.6], [1404.6, 1167.2], [1393.4, 1178.9], [1394.7, 1185.2], [1384.0, 1203.1], [1377.8, 1206.2], [1370.6, 1217.2], [1361.9, 1220.3], [1368.8, 1225.0], [1366.3, 1228.9], [1367.5, 1233.6], [1362.4, 1238.3], [1361.4, 1253.1], [1368.9, 1262.5], [1370.1, 1268.8], [1364.7, 1275.0], [1360.3, 1293.0], [1355.4, 1299.2], [1355.8, 1308.6], [1351.5, 1318.8], [1353.4, 1323.4], [1349.1, 1329.7], [1349.4, 1340.6], [1337.7, 1350.8], [1341.8, 1356.2], [1340.8, 1371.9], [1335.9, 1380.0], [1321.1, 1386.9]]], "ice": [[[1310.2, 1350.9], [1305.3, 1346.9], [1297.8, 1326.6], [1277.6, 1300.8], [1260.9, 1297.3], [1247.7, 1304.6], [1235.9, 1283.4], [1210.2, 1278.5], [1199.2, 1255.2], [1172.2, 1219.5], [1160.3, 1209.4], [1171.3, 1191.4], [1173.0, 1171.9], [1165.1, 1160.2], [1148.3, 1152.3], [1153.7, 1144.5], [1167.2, 1140.8], [1176.0, 1132.0], [1184.0, 1088.3], [1208.6, 1084.6], [1220.7, 1070.3], [1219.7, 1057.8], [1212.8, 1049.2], [1200.0, 1045.0], [1175.0, 1044.7], [1169.7, 1032.0], [1172.7, 1029.3], [1210.2, 1027.5], [1222.2, 1013.3], [1218.0, 995.7], [1210.2, 989.7], [1195.8, 985.9], [1184.5, 950.8], [1192.6, 938.3], [1208.8, 925.0], [1211.7, 895.9], [1228.4, 889.1], [1236.1, 878.1], [1235.3, 864.8], [1228.1, 856.1], [1192.9, 849.2], [1199.5, 832.8], [1196.7, 818.8], [1219.9, 807.0], [1223.8, 789.8], [1216.4, 778.5], [1202.4, 771.9], [1201.9, 739.8], [1191.6, 700.8], [1174.7, 680.5], [1172.8, 667.2], [1162.4, 655.5], [1163.5, 634.4], [1152.2, 614.8], [1147.5, 598.4], [1144.2, 568.0], [1147.2, 518.0], [1140.3, 498.4], [1143.6, 494.5], [1129.0, 477.3], [1127.8, 466.4], [1132.4, 447.7], [1122.8, 427.3], [1082.8, 389.7], [1070.3, 393.6], [1067.2, 386.6], [1054.7, 387.6], [1046.9, 378.7], [1039.1, 379.9], [1033.6, 373.9], [1028.1, 374.6], [1027.7, 381.2], [1023.4, 383.7], [1013.2, 373.4], [1014.7, 364.1], [1024.0, 355.5], [1036.7, 353.3], [1050.6, 340.6], [1064.1, 338.5], [1073.0, 331.2], [1077.5, 318.0], [1072.6, 303.9], [1076.3, 300.0], [1123.4, 298.8], [1135.3, 290.6], [1139.4, 275.8], [1131.2, 259.0], [1118.0, 254.3], [1091.4, 254.3], [1088.2, 250.8], [1125.4, 217.2], [1132.8, 200.6], [1171.9, 201.9], [1183.2, 194.5], [1187.1, 175.8], [1174.8, 157.8], [1175.0, 142.6], [1193.0, 142.4], [1208.6, 134.8], [1235.2, 152.5], [1247.7, 155.9], [1278.9, 153.3], [1293.0, 138.5], [1303.9, 144.9], [1321.9, 143.9], [1336.1, 131.2], [1338.7, 116.4], [1336.9, 103.9], [1321.8, 78.9], [1337.5, 76.2], [1351.1, 86.7], [1359.4, 99.6], [1369.5, 107.2], [1380.5, 109.8], [1403.1, 133.8], [1415.6, 137.0], [1429.7, 132.2], [1439.1, 140.0], [1449.2, 142.5], [1463.3, 138.7], [1466.2, 152.3], [1475.4, 167.2], [1517.2, 194.9], [1533.6, 215.0], [1551.6, 215.8], [1565.6, 201.0], [1572.0, 206.2], [1571.7, 227.3], [1583.4, 242.2], [1574.9, 259.4], [1582.2, 281.2], [1581.9, 300.0], [1595.4, 316.4], [1595.0, 334.4], [1602.2, 353.9], [1602.2, 367.2], [1616.3, 394.5], [1617.8, 414.1], [1624.4, 424.2], [1627.2, 440.6], [1632.8, 450.4], [1646.2, 460.2], [1645.7, 472.7], [1650.9, 482.0], [1650.8, 503.5], [1633.3, 508.6], [1621.1, 526.9], [1609.4, 528.7], [1588.0, 540.6], [1576.2, 558.6], [1577.9, 572.7], [1595.3, 586.5], [1605.3, 610.9], [1619.5, 624.0], [1622.8, 634.4], [1605.5, 644.2], [1598.1, 655.5], [1599.8, 669.5], [1614.2, 683.6], [1614.8, 695.3], [1614.7, 710.9], [1601.4, 733.6], [1600.6, 746.9], [1613.8, 764.8], [1630.5, 768.3], [1676.6, 742.8], [1695.3, 735.0], [1698.5, 738.3], [1677.2, 757.0], [1678.5, 785.2], [1672.7, 804.3], [1656.2, 799.6], [1639.1, 802.2], [1614.1, 812.3], [1602.3, 826.1], [1589.8, 828.7], [1577.3, 841.5], [1556.8, 846.1], [1522.5, 890.6], [1524.6, 917.2], [1519.5, 934.0], [1481.2, 959.8], [1448.4, 992.3], [1416.4, 993.6], [1403.7, 1003.9], [1402.0, 1018.0], [1405.5, 1025.3], [1414.1, 1032.2], [1428.7, 1035.9], [1417.8, 1048.4], [1415.0, 1073.4], [1400.2, 1082.8], [1403.3, 1107.0], [1399.6, 1121.9], [1404.1, 1153.1], [1400.0, 1156.6], [1384.4, 1155.1], [1377.1, 1158.6], [1352.8, 1181.2], [1335.0, 1203.9], [1333.2, 1215.6], [1337.5, 1228.4], [1361.1, 1240.6], [1362.0, 1266.4], [1355.3, 1291.4], [1346.7, 1303.9], [1347.2, 1319.5], [1332.0, 1337.9], [1310.2, 1350.9]]], "bub": [[1034.4, 298.7, 172], [1130.6, 509.3, 123], [1128.4, 534.0, 50], [1133.0, 573.7, 70], [1132.2, 590.0, 51], [1116.2, 611.8, 281], [1137.7, 609.6, 42], [1130.2, 634.9, 35], [1128.1, 650.6, 57], [1735.1, 693.6, 99], [1179.8, 721.4, 45], [1182.8, 736.5, 63], [1163.0, 736.9, 47], [1165.1, 757.3, 366], [1186.1, 753.7, 68], [1166.7, 779.5, 38], [1181.8, 782.3, 34], [1177.9, 816.8, 1167], [1131.1, 817.2, 222], [1139.5, 850.0, 776], [1174.6, 849.1, 273], [1115.5, 871.8, 135], [1134.7, 876.9, 74], [1115.6, 890.4, 62], [1103.8, 947.5, 1398], [1170.7, 953.8, 138], [1100.4, 1010.1, 79], [1499.5, 1019.6, 61], [1483.9, 1023.9, 74], [1105.9, 1036.6, 641], [1482.6, 1040.9, 72], [1116.5, 1074.7, 55], [1123.6, 1116.3, 4644], [1140.9, 1179.3, 52], [1160.0, 1246.1, 342], [1274.2, 1304.3, 40], [1255.9, 1317.8, 360], [1244.3, 1349.7, 763], [1268.5, 1345.2, 61], [1277.6, 1364.5, 310], [1304.5, 1365.0, 34]], "kolaPx": 693351, "grPx": 589767.4560546875};
+const M=Motion,E=M.ease,$=id=>document.getElementById(id);
+const bg=$('bg'),aur=$('aur'),fx=$('fx'),layer=$('layer'),gK=$('gK'),gG=$('gG'),kL=$('kL'),gL=$('gL'),aL=$('aL');
+const NK=2605,NG=227,N=NK+NG;
+
+/* ---------- geometry ---------- */
+const toD=ps=>ps.map(p=>'M'+p.map(q=>q.join(' ')).join('L')+'Z').join('');
+const dK=toD(GEO.kola),dG=toD(GEO.gr),dI=toD(GEO.ice);
+$('pK').setAttribute('d',dK);$('pG').setAttribute('d',dG);$('pI').setAttribute('d',dI);
+const KM=Math.sqrt(GEO.grPx/2166086)/Math.sqrt(GEO.kolaPx/144900); /* Kola px → Greenland px, same km */
+const VK={s:.96,ox:660,oy:50},VG={s:.70,ox:300,oy:32};
+const vK={...VK},vG={...VG};
+function apply(g,v){g.setAttribute('transform',`translate(${v.ox} ${v.oy}) scale(${v.s})`)}
+function moveView(S,g,cur,to,dur=1300){const a={...cur};S.anim({dur,ease:E.inOut5,on(t){cur.s=M.lerp(a.s,to.s,t);cur.ox=M.lerp(a.ox,to.ox,t);cur.oy=M.lerp(a.oy,to.oy,t);apply(g,cur)}})}
+function setOp(S,el,to,dur=600,delay=0){const a=+(el.style.opacity||0);S.anim({dur,delay,ease:E.inOut3,on(t){el.style.opacity=M.lerp(a,to,t)}})}
+function sw_(el,w){el.setAttribute('stroke-width',w)}
+const kx=(x,v=VK)=>v.ox+v.s*x,ky=(y,v=VK)=>v.oy+v.s*y;
+
+/* ---------- places: 1 dot = 250 people ---------- */
+const KP=[['Мурманск',463,252,1057],['Апатиты',492,594,194],['Североморск',495,227,178],['Мончегорск',449,504,155],['Кандалакша',403,695,111],['Кировск',518,584,95],['Оленегорск',485,453,82],['Никель',201,144,36],['Ревда',600,504,25],
+['Полярный',498,196,64],['Ковдор',225,595,60],['Заполярный',256,142,56],['Полярные Зори',410,644,52],['Мурмаши',439,289,48],['Гаджиево',487,183,48],['Снежногорск',478,198,44],['Заозёрск',406,147,40],['Кола',458,274,36],['Умба',579,810,16],['Островной',1073,477,5],['Кильдинстрой',470,300,24],
+/* rural, 183 dots */
+['Алакуртти',212,742,22],['Ловозеро',641,487,8],['Териберка',652,205,2],['Варзуга',790,881,1],['Краснощелье',829,649,1],['Тулома',380,300,18],['Печенга',235,165,14],['Пулозеро',445,360,14],['Имандра',455,552,14],['Зеленоборский',372,680,14],['Зареченск',300,715,12],['Кашкаранцы',640,852,8],['Кузомень',722,868,6],['Туманный',720,226,5],['Сосновка',1120,700,3],['Ура-Губа',378,178,12],['Нивский',405,668,14],['Лувеньга',430,735,15]];
+const kd=[];KP.forEach((p,pi)=>{for(let j=0;j<p[3];j++){const a=j*2.39996,r=2.3*Math.sqrt(j);kd.push({x:p[1],y:p[2],dx:r*Math.cos(a),dy:r*Math.sin(a),pl:pi})}});
+while(kd.length<NK){const j=kd.length;kd.push({x:470,y:300,dx:(j%7)*3,dy:(j%5)*3,pl:20})}
+kd.length=NK;
+const RURAL=NK-183;
+const NAMED=[['Нуук',1123.6,1116.3,81],['Сисимиут',1103.8,947.5,22],['Илулиссат',1177.9,816.8,21],['Какорток',1244.3,1349.7,12],['Аасиаат',1139.5,850,12],['Маниитсок',1105.9,1036.6,10],['Тасиилак',1483.9,1023.9,7]];
+const rest=GEO.bub.filter(b=>!NAMED.some(n=>Math.hypot(n[1]-b[0],n[2]-b[1])<3));
+const need=NG-NAMED.reduce((a,n)=>a+n[3],0),wt=rest.map(b=>Math.sqrt(b[2])),wS=wt.reduce((a,b)=>a+b,0);
+const GP=NAMED.slice();rest.forEach((b,i)=>GP.push(['',b[0],b[1],Math.max(1,Math.round(wt[i]/wS*need))]));
+const gd=[];GP.forEach((p,pi)=>{for(let j=0;j<p[3];j++){const a=j*2.39996,r=3.5*Math.sqrt(j);gd.push({x:p[1],y:p[2],dx:r*Math.cos(a),dy:r*Math.sin(a),pl:pi})}});
+while(gd.length<NG)gd.push({...gd[gd.length-1],dx:3,dy:3});gd.length=NG;
+
+/* uniform scatter inside a real outline */
+function scatter(d,n,bb){const c=document.createElement('canvas').getContext('2d'),P=new Path2D(d),out=[];const ar=(bb[2]-bb[0])*(bb[3]-bb[1]);let st=Math.sqrt(ar/(n*2.6)),g=[];
+ for(let x=bb[0];x<bb[2];x+=st)for(let y=bb[1];y<bb[3];y+=st){const a=x+Math.random()*st*.8,b=y+Math.random()*st*.8;if(c.isPointInPath(P,a,b))g.push([a,b])}
+ for(let i=g.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[g[i],g[j]]=[g[j],g[i]]}
+ for(let i=0;i<n;i++)out.push(g[i%g.length]);return out}
+const uK=scatter(dK,NK,[0,0,1280,979]),uG=scatter(dG,NG,[996,21,1741,1387]);
+
+/* ---------- swarm ---------- */
+const PAL={blue:0,red:1,hi:2,dimB:3,dimR:4};
+const sw=M.swarm($('dots'),N,[{r:112,g:182,b:255,a:.96,glow:.13},{r:255,g:92,b:104,a:.98,glow:.16},{r:255,g:255,b:255,a:1,glow:.16},{r:112,g:182,b:255,a:.3,glow:0},{r:255,g:92,b:104,a:.32,glow:0}]);
+M.fit([$('back'),layer,$('hud')],sw);
+const hide=()=>({s:0});
+function kolaAt(v,{ds=1,r=1.6,p=()=>PAL.blue}={}){return i=>{const d=kd[i];return{x:v.ox+v.s*d.x+d.dx*ds,y:v.oy+v.s*d.y+d.dy*ds,s:r,p:p(i,d)}}}
+function grAt(v,{ds=1,r=2.3,p=()=>PAL.red}={}){return i=>{const d=gd[i-NK];return{x:v.ox+v.s*d.x+d.dx*ds,y:v.oy+v.s*d.y+d.dy*ds,s:r,p:p(i,d)}}}
+const both=(a,b)=>i=>i<NK?(a?a(i):hide()):(b?b(i):hide());
+function pal(S,mode){ if(mode==='night'){sw.tint(0,{r:112,g:182,b:255,a:.96,glow:.13},S);sw.tint(1,{r:255,g:92,b:104,a:.98,glow:.16},S);sw.tint(2,{r:255,g:255,b:255,a:1,glow:.16},S);sw.tint(3,{r:112,g:182,b:255,a:.3},S);sw.tint(4,{r:255,g:92,b:104,a:.32},S)}
+ else{sw.tint(0,{r:42,g:111,b:232,a:.95,glow:0},S);sw.tint(1,{r:226,g:34,b:52,a:1,glow:0},S);sw.tint(2,{r:17,g:20,b:22,a:1,glow:0},S);sw.tint(3,{r:42,g:111,b:232,a:.28},S);sw.tint(4,{r:226,g:34,b:52,a:.3},S)}}
+const COL={night:'#0a0f16',ice:'#dcebf4',paper:'#e9ebec',split:'#dcebf4'};
+function theme(c,name,kind,o={}){const col=COL[name];
+ M.wipe(c.S,fx,kind,{...o,color:col,done(){bg.style.background=col;document.documentElement.style.background=col;document.body.style.background=col;aur.style.opacity=name==='night'?1:0}});
+ document.body.dataset.theme=name;pal(c.S,name==='night'?'night':'light')}
+
+/* ---------- aurora: always alive ---------- */
+M.scope().loop(t=>{const b=aur.children;b[0].style.transform=`translate(${Math.sin(t*.13)*160}px,${Math.cos(t*.11)*70}px) scale(${1+.14*Math.sin(t*.19)})`;b[1].style.transform=`translate(${Math.cos(t*.1)*-180}px,${Math.sin(t*.16)*90}px) scale(${1+.16*Math.cos(t*.12)})`;b[2].style.transform=`translate(${Math.sin(t*.09)*200}px,${Math.sin(t*.14)*-70}px)`});
+
+/* ---------- scene helpers ---------- */
+let liveAmp=0;
+function begin(c){
+ c.ts=[];c.temp=[];
+ if(M.fast){fx.innerHTML='';const name=c.scene.th||'night',col=COL[name]||COL.night;document.body.dataset.theme=name;bg.style.background=col;document.documentElement.style.background=col;document.body.style.background=col;aur.style.opacity=name==='night'?1:0;pal(c.S,name==='ice'||name==='paper'?'light':'night');
+  gK.style.opacity=0;gG.style.opacity=0;$('pI').style.opacity=0;$('pI').removeAttribute('transform');['pK','pG'].forEach(n=>{const p=$(n);p.style.strokeDasharray='none';p.style.strokeDashoffset=0});sw.wander=2.2;}
+ [kL,gL,aL].forEach(l=>{[...l.children].forEach(n=>{if(M.fast)n.remove();else{const S=M.scope();const a=+(getComputedStyle(n).opacity||1);S.anim({dur:380,on(t){n.style.opacity=a*(1-t)},done(){n.remove();S.kill()}})}})});
+ if(liveAmp>0&&c.i!==0&&c.i!==11){const a=liveAmp;c.S.anim({dur:900,on(t){liveAmp=a*(1-t)},done(){sw.live=null;liveAmp=0}});if(M.fast){sw.live=null;liveAmp=0}}
+ if(M.fast&&c.i!==0&&c.i!==11){sw.live=null;liveAmp=0}
+}
+function title(c,html,o={}){const {x=70,y=60,size=118,kind='rise',delay=350,stagger,color,dur,align,w}=o;
+ const t=M.el(c.root,'div','kin',html,`left:${x}px;top:${y}px;font-size:${size}px;${color?'color:'+color+';':''}${w?`width:${w}px;`:''}${align?`text-align:${align};`:''}`);
+ M.type(c.S,t,kind,{delay,stagger,dur,dir:o.dir});c.ts.push(t);return t}
+function glass(c,html,css,o={}){const g=M.el(c.root,'div','glass '+(o.cls||''),html,css);M.pop(c.S,g,{delay:o.delay||0,from:o.from||.7});if(o.temp)c.temp.push(g);return g}
+function lab(c,x,y,html,o={}){const l=M.el(c.root,'div','lab',html,`left:${x}px;top:${y}px;${o.style||''}`);M.pop(c.S,l,{delay:o.delay||0,from:.5,y:14,dur:700});if(o.temp)c.temp.push(l);return l}
+function src(c,txt){M.el(c.root,'div','src','Источник: '+txt)}
+function clearTemp(c,dur=280){c.temp.forEach(e=>{const a=+(e.style.opacity||1);c.S.anim({dur,ease:E.in3,on(t){e.style.opacity=a*(1-t);e.style.transform=`translateX(${-70*t}px)`},done(){e.remove()}})});c.temp=[]}
+function hnote(c,o,temp){const before=c.root.children.length;const n=M.note(c.S,c.root,o);if(temp)for(let i=before;i<c.root.children.length;i++)c.temp.push(c.root.children[i]);return n}
+function leave(c){c.ts.forEach((t,i)=>M.typeOut(c.S,t,'whip',{dir:-1,delay:i*40}));
+ [...c.root.children].forEach(e=>{if(e.classList.contains('kin'))return;const a=+(getComputedStyle(e).opacity||1);c.S.anim({dur:280,ease:E.in3,on(t){e.style.opacity=a*(1-t)}})})}
+const SC=(o)=>({leave,leaveMs:760,steps:[],...o});
+function pathIn(host,d,attrs){return M.svg(host,'path',{d,fill:'none',...attrs})}
+function along(c,path,fn,{speed=70,ping=true,offset=0}={}){const L=path.getTotalLength();c.S.loop(t=>{let u=(t*speed+offset)%(ping?2*L:L);if(ping&&u>L)u=2*L-u;const p=path.getPointAtLength(u),q=path.getPointAtLength(Math.min(L,u+1.5));fn(p,Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI)})}
+function pulse(c,host,x,y,{color='#fff',R=60,w=2,period=2.4,offset=0}={}){const r=M.svg(host,'circle',{cx:x,cy:y,r:0,fill:'none',stroke:color,'stroke-width':w});c.S.loop(t=>{const u=((t+offset)%period)/period;r.setAttribute('r',R*E.out3(u));r.style.opacity=(1-u)*.8});return r}
+
+const RAIL='M463 252 L458 274 L468 330 L478 395 L485 453 L480 530 L484 590 L440 625 L410 644 L403 695 L398 760 L392 835';
+const BRANCH='M485 453 L470 480 L449 504';
+const SEA='M1262 1385 L1232 1362 L1215 1320 L1150 1262 L1085 1130 L1074 1030 L1080 950 L1098 860 L1120 835 L1150 805 L1140 720 L1090 615';
+const AIR1='M1123 1116 Q1100 1020 1170 953 Q1190 880 1178 817';
+const AIR2='M1123 1116 Q1300 960 1484 1024';
+const AIR3='M1123 1116 Q1240 1200 1244 1350';
+
+function railLayer(c,host,s,o={}){const col=o.color||'#ffd166';const w=(o.w||4)/s;
+ const a=pathIn(host,RAIL,{stroke:col,'stroke-width':w,'stroke-linejoin':'round','stroke-linecap':'round'});const b=pathIn(host,BRANCH,{stroke:col,'stroke-width':w*.8,'stroke-linecap':'round'});
+ M.draw(c.S,a,{dur:o.dur||1800,delay:o.delay||0,ease:E.inOut3});M.draw(c.S,b,{dur:500,delay:(o.delay||0)+1100});
+ const tr=M.svg(host,'g');[0,-1,-2].forEach(k=>M.svg(tr,'rect',{x:k*17/s-7/s,y:-5/s,width:14/s,height:10/s,rx:2/s,fill:'#fff',stroke:col,'stroke-width':1.6/s}));
+ tr.style.opacity=0;c.S.after((o.delay||0)+(o.dur||1800),()=>tr.style.opacity=1);
+ along(c,a,(p,ang)=>tr.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${ang})`),{speed:o.speed||85});return a}
+function seaAir(c,host,s,o={}){const dark=o.dark||'#111416';const sea=pathIn(host,SEA,{stroke:'#2a6fe8','stroke-width':3/s,'stroke-dasharray':`${10/s} ${9/s}`,'stroke-linecap':'round'});
+ sea.style.opacity=0;setOp(c.S,sea,1,700,o.delay||0);
+ const airs=[].map(d=>{const p=pathIn(host,d,{stroke:dark,'stroke-width':2.4/s,'stroke-opacity':.62,'stroke-linecap':'round'});M.draw(c.S,p,{dur:1100,delay:(o.delay||0)+300});return p});
+ const boat=M.svg(host,'circle',{r:7/s,fill:'#2a6fe8',stroke:'#fff','stroke-width':2/s});along(c,sea,p=>{boat.setAttribute('cx',p.x);boat.setAttribute('cy',p.y)},{speed:120});
+ airs.forEach((p,i)=>{const pl=M.svg(host,'path',{d:`M${11/s} 0 L${-8/s} ${-7/s} L${-4/s} 0 L${-8/s} ${7/s}Z`,fill:dark});along(c,p,(q,a)=>pl.setAttribute('transform',`translate(${q.x} ${q.y}) rotate(${a})`),{speed:190,offset:i*170})})}
+
+/* ---------- HUD timeline ---------- */
+const CHAP=['Введение','Введение','Кольский полуостров','Кольский полуостров','Кольский полуостров','Кольский полуостров','Гренландия','Гренландия','Гренландия','Сравнение','Вывод','Вывод'];
+const tl=$('tl'),X0=70,X1=1850,tx=i=>X0+(X1-X0)*i/11;
+const hudTop=1054;
+const lineBase=M.svg(tl,'path',{d:`M${X0} ${hudTop}H${X1}`,stroke:'var(--line)','stroke-width':1.5});
+const lineOn=M.svg(tl,'path',{d:`M${X0} ${hudTop}H${X0}`,stroke:'var(--ink)','stroke-width':2});
+const dia=[];for(let i=0;i<12;i++){dia.push(M.svg(tl,'path',{d:`M${tx(i)-6} ${hudTop}L${tx(i)} ${hudTop-6}L${tx(i)+6} ${hudTop}L${tx(i)} ${hudTop+6}Z`,fill:'var(--line)'}))}
+const hudS=M.scope();let hudX=X0;
+function hud(i){dia.forEach((d,k)=>d.setAttribute('fill',k<=i?'var(--ink)':'var(--line)'));const a=hudX,b=tx(i);hudS.kill();hudS.anim({dur:900,ease:E.inOut5,on(t){hudX=M.lerp(a,b,t);lineOn.setAttribute('d',`M${X0} ${hudTop}H${hudX}`)}});$('chap').textContent=CHAP[i]}
+
+/* ---------- glyphs ---------- */
+function glyph(c,card,kind){const s=M.svg(card,'svg',{viewBox:'0 0 180 90',style:'display:block;width:180px;height:90px;margin-bottom:12px;overflow:visible'});const st='#fff';
+ if(kind==='port'){const w=[0,1,2].map(k=>M.svg(s,'path',{fill:'none',stroke:'#7cc4ff','stroke-width':3,'stroke-linecap':'round'}));const b=M.svg(s,'path',{d:'M-22 0H22L14 14H-14Z M-5 0V-22H9V0',fill:st});
+  c.S.loop(t=>{w.forEach((p,k)=>{let d='';for(let x=0;x<=180;x+=9){d+=(x?'L':'M')+x+' '+(62+k*12+5*Math.sin(x*.05+t*2.2+k))}p.setAttribute('d',d)});const bx=30+((t*24)%120);b.setAttribute('transform',`translate(${bx} ${46+3*Math.sin(t*2)}) rotate(${3*Math.sin(t*1.5)})`)})}
+ if(kind==='ore'){M.svg(s,'path',{d:'M0 86 L46 22 L72 54 L100 8 L150 86Z',fill:'rgba(255,255,255,.2)',stroke:st,'stroke-width':3,'stroke-linejoin':'round'});const d=[...Array(7)].map(()=>M.svg(s,'circle',{r:3.6,fill:'#ffd166'}));
+  c.S.loop(t=>d.forEach((q,k)=>{const u=(t*.45+k/7)%1;q.setAttribute('cx',60+k*9+Math.sin(k*2)*8);q.setAttribute('cy',78-u*62);q.style.opacity=1-u}))}
+ if(kind==='rail'){M.svg(s,'path',{d:'M0 66H180M0 80H180',stroke:st,'stroke-width':3});const ties=[...Array(11)].map(()=>M.svg(s,'rect',{y:58,width:5,height:30,fill:'rgba(255,255,255,.55)'}));const tr=M.svg(s,'g');[0,44,88].forEach(x=>{M.svg(tr,'rect',{x,y:28,width:40,height:32,rx:7,fill:'#ffd166'})});
+  c.S.loop(t=>{ties.forEach((q,k)=>q.setAttribute('x',(k*18-(t*60)%18)));tr.setAttribute('transform',`translate(${((t*70)%330)-140} ${Math.sin(t*14)*.7})`)});s.style.overflow='hidden'}
+ if(kind==='fleet'){const g=M.svg(s,'g');M.svg(g,'path',{d:'M-60 0H58L44 22H-46Z M-20 0V-22H22V0 M-4 -22V-44H4V-22 M-40 0V-12H-24V0',fill:st});const w=M.svg(s,'path',{fill:'none',stroke:'#7cc4ff','stroke-width':3});const r=M.svg(s,'circle',{cx:90,cy:14,r:0,fill:'none',stroke:'#ffd166','stroke-width':2.4});
+  c.S.loop(t=>{g.setAttribute('transform',`translate(90 ${52+3*Math.sin(t*1.4)}) rotate(${1.6*Math.sin(t)})`);let d='';for(let x=0;x<=180;x+=9)d+=(x?'L':'M')+x+' '+(78+4*Math.sin(x*.06+t*2));w.setAttribute('d',d);const u=(t%2)/2;r.setAttribute('r',44*u);r.style.opacity=1-u})}
+ return s}
+
+/* ---------- SCENES ---------- */
+const scenes=[
+/* 0 ─ title */
+SC({enter(c){begin(c);document.body.dataset.theme='night';aur.style.opacity=1;pal(c.S,'night');
+  const bx=[],by=[],sp=[];for(let i=0;i<N;i++){const x=Math.random()*2200-140,g=(Math.random()+Math.random()+Math.random()-1.5)*(i<NK?120:170);bx.push(x);by.push(540+250*Math.sin(x*.0034+1.1)+g);sp.push(.5+Math.random())}
+  sw.morph(i=>({x:bx[i],y:by[i],s:i<NK?1.5:2.5,p:i<NK?PAL.blue:PAL.red}),{dur:1800,stagger:700,arc:.5});
+  liveAmp=1;sw.live=(i,t,o)=>{o[0]=liveAmp*30*Math.sin(t*.35*sp[i%N]+by[i]*.01);o[1]=liveAmp*46*Math.sin(t*.5+bx[i]*.006)};
+  const t=title(c,'Два Севера<span id="ball" style="display:inline-block;width:.17em;height:.17em;border-radius:50%;background:var(--red);margin-left:.06em"></span>',{x:0,y:190,size:290,kind:'fall',delay:200,w:1920,align:'center',stagger:70});
+  const ball=t.querySelector('#ball'),last=t._chars[t._chars.length-1];ball.style.transform='translateY(-1300px)';
+  const hopP=1.9;c.S.after(1150,()=>{const t0=performance.now()/1000;c.S.loop(tt=>{
+    const a=performance.now()/1000-t0;let y,sq=1;
+    if(a<1.1){y=-1300*(1-E.bounce(a/1.1))}else{const u=((a-1.1)%hopP)/hopP,h=Math.sin(Math.PI*u);y=-110*h;
+      if(h<.16){sq=1-.42*(1-h/.16)}else sq=1+.14*(1-h)}
+    const sx=1/sq;ball.style.transform=`translateY(${y}px) scale(${sx},${sq})`;ball.style.transformOrigin='50% 100%';
+    const dip=y>-6?(1-sq)*26:0;last.style.transform=`translateY(${dip}px)`;
+  })});
+  const u=M.svg(aL,'path',{d:'M430 512 C800 530 1200 500 1496 516',fill:'none',stroke:'#2a6fe8','stroke-width':9,'stroke-linecap':'round'});M.draw(c.S,u,{delay:1500,dur:900});
+  glass(c,'Размещение населения Мурманской области и Гренландии',`left:330px;top:572px;width:1260px;text-align:center;font-size:40px;font-weight:600;padding:26px 30px`,{delay:1750});
+  glass(c,'<b>Илюк Кирилл, Бойко Вадим</b> · группа 262<br><span class="m">Преподаватель: Глезер Ольга Борисовна · Москва, 2026</span>',`left:560px;top:742px;width:800px;text-align:center`,{delay:2050});
+ }}),
+/* 1 ─ one dot = 250 people; true scale */
+SC({enter(c){begin(c);
+  const v1={x:540,y:505},v2={x:1410,y:505},c1=4.3;
+  sw.morph(i=>{const j=i<NK?i:i-NK,a=j*2.39996,r=c1*Math.sqrt(j),o=i<NK?v1:v2;return{x:o.x+r*Math.cos(a),y:o.y+r*Math.sin(a),s:i<NK?1.75:2.5,p:i<NK?PAL.blue:PAL.red}},{dur:1500,stagger:500,arc:.4});
+  title(c,'Одна точка = <span class="acc" style="color:#7cc4ff">250 человек</span>',{kind:'stretch',size:118,x:70,y:44,delay:400});
+  const a=M.el(c.root,'div','big','','left:170px;top:760px;width:740px;text-align:center'),b=M.el(c.root,'div','big','','left:1090px;top:760px;width:640px;text-align:center');c.temp.push(a,b);
+  M.count(c.S,a,651363,{delay:600,dur:1700});M.count(c.S,b,56740,{delay:600,dur:1700});
+  lab(c,170,875,'Мурманская область <small>на 01.01.2025</small>',{delay:900,temp:1,style:'width:740px;text-align:center'});lab(c,1090,875,'Гренландия <small>на 01.01.2026</small>',{delay:900,temp:1,style:'width:640px;text-align:center'});
+  hnote(c,{x:1000,y:255,text:'людей в 11,5 раза меньше',color:'#ff8a93',size:36,rot:-3,delay:2100,arrow:{from:[1250,302],to:[1360,420],bend:-.18}},1);
+  src(c,'Мурманскстат, City Population (Росстат), Statistics Greenland');
+ },steps:[
+ c=>{clearTemp(c);
+  const g={s:.62,ox:1300-1368*.62,oy:162},k={s:.62*KM,ox:690,oy:555};
+  Object.assign(vK,k);Object.assign(vG,g);apply(gK,vK);apply(gG,vG);$('pK').setAttribute('stroke-opacity',1);
+  sw_($('pK'),1.4/k.s);sw_($('pG'),1.4/g.s);$('pG').setAttribute('fill','rgba(255,255,255,.1)');$('pG').setAttribute('stroke','rgba(255,255,255,.6)');
+  $('pK').setAttribute('fill','rgba(255,255,255,.1)');$('pK').setAttribute('stroke','rgba(255,255,255,.6)');$('pI').style.opacity=0;
+  setOp(c.S,gK,1,300);setOp(c.S,gG,1,300);M.draw(c.S,$('pK'),{dur:1300});M.draw(c.S,$('pG'),{dur:1900});
+  sw.morph(both(kolaAt(k,{ds:.24,r:.85}),grAt(g,{ds:.95,r:2.3})),{dur:1500,stagger:300,arc:.3});
+  glass(c,'<h3><span class="tag" style="background:#70b6ff"></span>Площадь</h3><p>Мурманская обл. <b>144,9 тыс. км²</b></p><p>Гренландия <b>2 166 086 км²</b></p><p class="m" style="margin-top:6px">примерно в 15 раз больше</p>','left:70px;top:210px;width:560px',{delay:500});
+  lab(c,kx(0,k)-20,ky(0,k)+165,'Мурманская обл.<small>в одном масштабе</small>',{delay:1100});
+ },
+ c=>{glass(c,'<h3>Средняя плотность, чел./км²</h3><div style="display:flex;gap:34px;margin-top:4px"><div><div class="n" id="d1"></div><span class="m">Мурм. обл.</span></div><div><div class="n" id="d2"></div><span class="m">Гренландия</span></div></div><p class="m" style="margin-top:8px">без ледника в Гренландии: 0,138</p>','left:70px;top:510px;width:560px',{from:.8});
+  M.count(c.S,c.root.querySelector('#d1'),4.5,{dec:2,dur:1100});M.count(c.S,c.root.querySelector('#d2'),.026,{dec:3,dur:1100});
+ }]}),
+/* 2 ─ density is a fiction */
+SC({enter(c){begin(c);
+  moveView(c.S,gK,vK,VK,1500);setOp(c.S,gG,0,400);sw_($('pK'),1.8);$('pK').setAttribute('fill','rgba(255,255,255,.05)');$('pK').setAttribute('stroke','rgba(255,255,255,.45)');
+  sw.morph(i=>i<NK?{x:VK.ox+VK.s*uK[i][0],y:VK.oy+VK.s*uK[i][1],s:1.5,p:PAL.blue}:{s:0},{dur:1500,stagger:300,arc:.25});
+  setOp(c.S,gK,1,400);
+  c.T=title(c,'4,5 чел./км²',{kind:'spin',size:132,x:70,y:80});
+  c.G1=glass(c,'Если бы люди жили <b>равномерно</b>, 144,9 тыс. км² выглядели бы так.','left:70px;top:255px;width:540px',{delay:800,temp:1});
+  src(c,'[3; 4; 17] Мурманскстат, City Population, оценка на 01.01.2025. Контур по Urutseg, 2011 [6]');
+ },steps:[
+ c=>{clearTemp(c);
+  sw.morph(both(kolaAt(VK),null),{dur:560,ease:E.expo,stagger:0,arc:.1,jitter:.7});
+  c.S.after(420,()=>{const X=kx(463),Y=ky(252),R=84;[[0,Y-R,1920,Y-R],[0,Y+R,1920,Y+R],[X-R,0,X-R,1080],[X+R,0,X+R,1080]].forEach(l=>{M.svg(aL,'line',{x1:l[0],y1:l[1],x2:l[2],y2:l[3],stroke:'#ef3340','stroke-width':1.5,'stroke-opacity':.75})});
+   [[X-R,Y-R],[X+R,Y-R],[X-R,Y+R],[X+R,Y+R]].forEach(p=>M.svg(aL,'rect',{x:p[0]-5,y:p[1]-5,width:10,height:10,fill:'none',stroke:'#ef3340','stroke-width':2}))});
+  hnote(c,{x:1250,y:130,text:'на самом деле вот так',color:'#ff8a93',size:40,rot:-2,delay:650,arrow:{from:[1280,185],to:[1192,262],bend:-.2}});
+  glass(c,'<h3>Мурманск</h3><div class="n" id="q1"></div><span class="m">чел./км²</span>','left:70px;top:255px;width:300px',{delay:750});
+  glass(c,'<h3>Ловозерский</h3><div class="n">0,16</div><span class="m">чел./км²</span>','left:390px;top:255px;width:270px',{delay:880});
+  M.count(c.S,c.root.querySelector('#q1'),1545,{delay:800,dur:1000});
+  glass(c,'Почти в <b>10 000 раз</b>. Это разница масштаба и характера территории: компактный город и обширный район.','left:70px;top:520px;width:590px',{delay:1100});
+ }]}),
+/* 3 ─ railway */
+SC({enter(c){begin(c);
+  Object.assign(vK,VK);apply(gK,vK);$('pK').setAttribute('fill','rgba(255,255,255,.05)');$('pK').setAttribute('stroke','rgba(255,255,255,.45)');setOp(c.S,gK,1,200);
+  title(c,'Население<br>вдоль полосы',{kind:'whip',size:100,x:70,y:60,dir:1});
+  sw.morph(both(kolaAt(VK,{p:(i,d)=>d.pl===0?PAL.hi:PAL.blue}),null),{dur:800,stagger:100,arc:.05});
+  sw_($('pK'),1.8);
+  railLayer(c,kL,VK.s,{delay:300,dur:2000});
+  const L=[['Мурманск','264 339',463,252,-200,-32],['Североморск','44 486',495,227,-20,-112],['Оленегорск','20 610',485,453,16,-16],['Мончегорск','38 810',449,504,-212,-14],['Апатиты','48 410',492,594,-175,10],['Кировск','23 710',518,584,28,-14],['Кандалакша','27 772',403,695,-212,8],['Никель','8 999',201,144,-30,-70]];
+  L.forEach((p,i)=>lab(c,kx(p[2])+p[4],ky(p[3])+p[5],`<b>${p[0]}</b><small>${p[1]}</small>`,{delay:900+i*130}));
+  pulse(c,kL,463,252,{color:'#fff',R:150,w:1.8,period:2.6});
+  glass(c,'<h3>Мурманск</h3><div class="n" id="m1"></div><p class="m">жителей, примерно 40,6 % области</p>','left:70px;top:320px;width:510px',{delay:1500});
+  M.count(c.S,c.root.querySelector('#m1'),264339,{delay:1550,dur:1400});
+  src(c,'[4] City Population (Росстат), оценка на 01.01.2025. Положение точек внутри пунктов условное');
+ },steps:[
+ c=>{const nodes=[[478,235,92,86,'#7cc4ff'],[505,590,62,52,'#7cc4ff'],[228,145,74,60,'#7cc4ff'],[225,595,38,38,'#7cc4ff']];
+  nodes.forEach((n,i)=>{const e=M.svg(kL,'ellipse',{cx:n[0],cy:n[1],rx:n[2],ry:n[3],fill:'none',stroke:n[4],'stroke-width':2.4,'stroke-dasharray':'9 7'});M.draw(c.S,e,{dur:600,delay:i*160,keepDash:true});e.style.strokeDasharray='';e.setAttribute('stroke-dasharray','9 7');e.style.strokeDashoffset='';c.S.loop(t=>{e.style.strokeDashoffset=-t*18})});
+  glass(c,'<h3>Ареалы концентрации</h3><p>Кольский залив, полоса вдоль железной дороги, Хибины, северо-запад и Ковдор</p>','left:70px;top:590px;width:510px',{delay:300});
+  hnote(c,{x:70,y:818,text:'наш вывод по карте и данным',color:'#7cc4ff',size:32,rot:-1,delay:1200});
+ },
+ c=>{const e=M.svg(kL,'ellipse',{cx:930,cy:640,rx:300,ry:230,fill:'rgba(239,51,64,.07)',stroke:'#ff5c68','stroke-width':2.4,'stroke-dasharray':'12 10'});e.style.opacity=0;setOp(c.S,e,1,500);c.S.loop(t=>e.style.strokeDashoffset=t*14);
+  [['Ловозеро',641,487,12,-14],['Териберка',652,205,12,-16],['Краснощелье',829,649,12,-14],['Варзуга',790,881,12,-14],['Островной',1073,477,-126,-14]].forEach((p,i)=>{lab(c,kx(p[1])+p[3],ky(p[2])+p[4],p[0],{delay:150+i*120})});
+  hnote(c,{x:1420,y:270,text:'отдельные очаги',color:'#ff8a93',size:40,rot:-3,delay:800});
+  hnote(c,{x:1420,y:322,text:'и большие пустоты',color:'#ff8a93',size:40,rot:-3,delay:1250,arrow:{from:[1560,378],to:[1560,450],bend:.15}});
+ }]}),
+/* 4 ─ bars out of dots */
+SC({enter(c){begin(c);
+  setOp(c.S,gK,0,500);
+  const rows=[['Мурманск',[0],'264 339'],['Апатиты',[1],'48 410'],['Североморск',[2],'44 486'],['Мончегорск',[3],'38 810'],['Кандалакша',[4],'27 772'],['Кировск',[5],'23 710'],['Оленегорск',[6],'20 610'],['Все остальные пункты',null,'183 226']];
+  const pos=new Float32Array(NK*2),cnt=rows.map(()=>0),X0=430,Y0=262,DY=86,H=7,CELL=4.2;
+  for(let i=0;i<NK;i++){const pl=kd[i].pl,r=pl<=6?pl:7,n=cnt[r]++;pos[2*i]=X0+Math.floor(n/H)*CELL;pos[2*i+1]=Y0+r*DY+(n%H)*CELL}
+  sw.morph(i=>i<NK?{x:pos[2*i],y:pos[2*i+1],s:1.55,p:kd[i].pl===0?PAL.hi:(kd[i].pl<=6?PAL.blue:PAL.dimB)}:{s:0},{dur:1500,stagger:i=>(i/NK)*600,arc:.15});
+  title(c,'Один город больше <span style="color:#7cc4ff">всех</span>',{kind:'fall',size:112,x:70,y:56,stagger:34});
+  rows.forEach((r,i)=>{const w=cnt[i]/H*CELL;const a=M.el(c.root,'div','lab',r[0],`left:70px;top:${Y0+i*DY-1}px;width:345px;text-align:right;font-size:27px`);M.pop(c.S,a,{delay:600+i*60,from:.8,y:8,dur:600});c.temp.push(a);
+   const b=M.el(c.root,'div','lab',r[2],`left:${X0+w+16}px;top:${Y0+i*DY-1}px;font-size:27px;font-weight:700`);M.pop(c.S,b,{delay:1300+i*60,from:.8,y:8,dur:600});c.temp.push(b)});
+  hnote(c,{x:1000,y:335,text:'примерно в 5,5 раза больше Апатитов',color:'#7cc4ff',size:36,rot:-1,delay:2300,arrow:{from:[995,362],to:[720,350],bend:-.12}},1);
+  src(c,'[4] City Population (Росстат), оценка на 01.01.2025; городское и сельское население на 01.01.2024 [5; 14]');
+ },steps:[
+ c=>{clearTemp(c);
+  const X0=70,Y0=262;
+  sw.morph(i=>{if(i>=NK)return{s:0};const col=Math.floor(i/44),row=i%44;return{x:X0+col*17,y:Y0+row*15.5,s:2.7,p:i>=RURAL?PAL.hi:PAL.blue}},{dur:1300,stagger:i=>(i/NK)*420,arc:.2});
+  glass(c,'<div class="n" id="u1"></div><p><b>городское население</b></p><p class="m">610 635 чел. на 01.01.2024</p>','left:1150px;top:250px;width:340px',{delay:800});
+  glass(c,'<div class="n" id="u2"></div><p><b>сельское</b></p><p class="m">45 803 чел. на 01.01.2024</p>','left:1510px;top:250px;width:340px',{delay:950});
+  M.count(c.S,c.root.querySelector('#u1'),93,{dec:1,suffix:' %',delay:850});M.count(c.S,c.root.querySelector('#u2'),7,{dec:1,suffix:' %',delay:1000});
+  glass(c,'<h3>Сельских пунктов очень мало</h3><p><b>108</b> сельских пунктов, включая пункты без постоянного населения</p><p><b>0,75</b> пункта на 1000 км²</p><p><b>0,32</b> чел./км² условная сельская плотность</p><p class="m" style="margin-top:6px">Но Алакуртти: 5 533 чел., сельский статус не значит малую численность</p>','left:1150px;top:525px;width:700px',{delay:1200});
+ }]}),
+/* 5 ─ factors */
+SC({enter(c){begin(c);
+  setOp(c.S,gK,.75,800);sw_($('pK'),1.8);const v={s:.96,ox:470,oy:60};moveView(c.S,gK,vK,v,1300);
+  sw.morph(both(kolaAt(v,{p:()=>PAL.dimB}),null),{dur:1300,stagger:300,arc:.2});
+  title(c,'Один климат не объясняет',{kind:'spin',size:118,x:70,y:50,stagger:30});
+  const F=[['port','Незамерзающий порт','Кольский залив и Мурманск'],['ore','Руды Хибин','Апатиты, Кировск, другие промышленные центры'],['rail','Железная дорога','Люди закрепились вдоль линии'],['fleet','Флот и ЗАТО','Североморск и поселения залива']];
+  F.forEach((f,i)=>{const g=glass(c,'',`left:${70+i*450}px;top:230px;width:430px;height:290px`,{delay:500+i*140});glyph(c,g,f[0]);M.el(g,'h3','',f[1]);M.el(g,'p','m',f[2])});
+  src(c,'[15; 21] Luzin, Pretes, Vasiliev, 1994; Социальный атлас российских регионов. Динамика: [5], перепись 01.10.2021 и оценка 01.01.2025');
+ },steps:[
+ c=>{const G=(cls,html,x)=>glass(c,html,`left:${x}px;top:560px;width:640px`,{cls});
+  G('','<h3 style="color:#ff8a93">Печенгский округ</h3><div class="n" id="p1"></div><p class="m">с 32 053 чел. (2021), доля области 4,8 → 4,4 %</p>',70);
+  G('','<h3 style="color:#7cc4ff">Округ Североморск</h3><div class="n" id="p2"></div><p class="m">с 50 796 чел. (2021), доля области 7,6 → 8,0 %</p>',730);
+  M.count(c.S,c.root.querySelector('#p1'),28918,{from:32053,dur:1500,delay:300});M.count(c.S,c.root.querySelector('#p2'),52247,{from:50796,dur:1500,delay:300});
+  hnote(c,{x:1420,y:600,text:'широта одна,',color:'#ffd166',size:38,rot:-3,delay:1300});
+  hnote(c,{x:1420,y:650,text:'факторы разные',color:'#ffd166',size:38,rot:-3,delay:1700});
+ }]}),
+/* 6 ─ Greenland: ice pushes people to the coast */
+SC({th:'ice',enter(c){begin(c);
+  theme(c,'ice','shutter',{n:10,dur:640});
+  setOp(c.S,gK,0,350);
+  Object.assign(vG,VG);apply(gG,vG);sw_($('pG'),1.5);$('pG').setAttribute('fill','#b8ad98');$('pG').setAttribute('stroke','#7d7566');$('pI').style.opacity=0;$('pI').removeAttribute('transform');
+  setOp(c.S,gG,1,300,300);M.draw(c.S,$('pG'),{dur:1500,delay:300});
+  sw.morph(i=>i<NK?{x:-120,y:kd[i].y,s:0}:{x:VG.ox+VG.s*uG[i-NK][0],y:VG.oy+VG.s*uG[i-NK][1],s:2.7,p:PAL.red},{dur:1400,stagger:i=>Math.random()*400,arc:.3});
+  title(c,'Лёд выталкивает<br>к <span class="red">берегу</span>',{kind:'fall',size:112,x:70,y:60,stagger:36,delay:600});
+  src(c,'[10; 11] Statistics Greenland. Контур и размещение по карте V. Norderstål, 2022 [19]');
+ },steps:[
+ c=>{const I=$('pI'),cx=1400,cy=650;I.style.opacity=1;c.S.anim({dur:1500,ease:E.out5,on(t){I.setAttribute('transform',`translate(${cx} ${cy}) scale(${t}) translate(${-cx} ${-cy})`)},done(){I.removeAttribute('transform')}});
+  sw.morph(both(null,grAt(VG)),{dur:1400,ease:E.inOut3,stagger:i=>{const d=uG[Math.max(0,i-NK)]||[0,0];return Math.max(0,500-Math.hypot(d[0]-cx,d[1]-cy)*.9)},arc:.15});
+  const snow=[...Array(46)].map(()=>M.svg(gL,'circle',{r:1.8+Math.random()*2.6,fill:'#fff',opacity:.9})),sd=snow.map(()=>[1020+Math.random()*700,Math.random()*1370,.3+Math.random()]);
+  c.S.loop(t=>snow.forEach((s,i)=>{const d=sd[i];s.setAttribute('cx',d[0]+18*Math.sin(t*.7+i));s.setAttribute('cy',(d[1]+t*42*d[2])%1370)}));
+  glass(c,'<div class="n" id="a1"></div><p><b>площадь под ледником</b></p><p class="m">свободно ото льда 410 449 из 2 166 086 км²</p>','left:70px;top:320px;width:560px',{cls:'l',delay:800});
+  M.count(c.S,c.root.querySelector('#a1'),81,{suffix:' %',prefix:'≈ ',delay:850,dur:1300});
+  glass(c,'<h3>Плотность, чел./км²</h3><p><b>0,026</b> на всей площади</p><p><b>0,138</b> без ледника</p>','left:70px;top:570px;width:560px',{cls:'l',delay:1100});
+  hnote(c,{x:1330,y:560,text:'внутри острова почти никого',color:'#2a6fe8',size:36,rot:-2,delay:1900});
+ }]}),
+/* 7 ─ the coast chain */
+SC({th:'ice',enter(c){begin(c);
+  document.body.dataset.theme='ice';
+  $('pI').style.opacity=1;$('pG').setAttribute('fill','#b8ad98');setOp(c.S,gG,1,200);Object.assign(vG,VG);apply(gG,vG);
+  sw.morph(both(null,grAt(VG,{p:(i,d)=>d.pl===0?PAL.hi:PAL.red})),{dur:700,stagger:80,arc:.05});
+  title(c,'Прерывистая<br><span class="red">цепочка</span>',{kind:'stretch',size:112,x:70,y:60});
+  const L=[['Нуук','20 298',1123.6,1116.3,-150,-16],['Сисимиут','5 455',1103.8,947.5,-148,-16],['Илулиссат','5 150',1177.9,816.8,18,-16],['Аасиаат','2 945',1139.5,850,-132,-18],['Какорток','3 081',1244.3,1349.7,-146,-20],['Маниитсок','2 528',1105.9,1036.6,-156,-16],['Тасиилак','1 811',1483.9,1023.9,16,-14]];
+  L.forEach((p,i)=>lab(c,VG.ox+VG.s*p[2]+p[4],VG.oy+VG.s*p[3]+p[5],`<b>${p[0]}</b><small>${p[1]}</small>`,{delay:600+i*120}));
+  pulse(c,gL,1123.6,1116.3,{color:'#111416',R:130,w:2.4,period:2.6});
+  seaAir(c,gL,VG.s,{delay:500});
+  hnote(c,{x:1500,y:640,text:'дорог между ними нет:',color:'#2a6fe8',size:36,rot:-2,delay:1900});
+  hnote(c,{x:1500,y:686,text:'люди держатся у моря',color:'#2a6fe8',size:36,rot:-2,delay:2500});
+  glass(c,'<h3>Нуук</h3><div class="n" id="n1"></div><p class="m">жителей, около 35,8 % населения острова</p>','left:70px;top:320px;width:510px',{cls:'l',delay:1100});
+  M.count(c.S,c.root.querySelector('#n1'),20298,{delay:1150,dur:1300});
+  src(c,'[11; 12; 19] Statistics Greenland, City Population, 01.01.2026; пункты на карте по данным 2021 г.');
+ },steps:[
+ c=>{glass(c,'<div style="display:flex;gap:30px"><div><div class="n" id="t1"></div><span class="m">в городах<br>50 407 чел.</span></div><div><div class="n" id="t2"></div><span class="m">в settlements<br>6 255 чел.</span></div></div><p style="margin-top:12px"><b>55</b> поселений, <b>0,025</b> на 1000 км²</p>','left:70px;top:565px;width:510px',{cls:'l'});
+  M.count(c.S,c.root.querySelector('#t1'),88.8,{dec:1,suffix:' %',dur:1100});M.count(c.S,c.root.querySelector('#t2'),11,{dec:1,suffix:' %',dur:1100});
+ },
+ c=>{const Y=880;glass(c,'<b>Sermersooq</b> 43,4 % всех жителей острова, но в settlements только 4,0 %<br><b>Avannaata</b> в settlements живёт 25,0 %','left:1320px;top:'+Y+'px;width:540px;font-size:23px;padding:20px 26px',{cls:'l'})
+ }]}),
+/* 8 ─ dynamics */
+SC({th:'paper',enter(c){begin(c);
+  theme(c,'paper','slash',{dir:1,dur:760});setOp(c.S,gG,0,400);
+  const xs=y=>120+(y-2017)/9*780,ys=v=>880-(v-30)/12*560;
+  const lines=[[2021,40.5,2025,40.6,'#2a6fe8'],[2017,31.5,2026,35.8,'#ef3340']];
+  const ax=M.svg(aL,'path',{d:`M120 300V880H900`,fill:'none',stroke:'#111416','stroke-width':2});M.draw(c.S,ax,{dur:800,delay:300});
+  [2017,2021,2025,2026].forEach((y,i)=>{const l=M.el(c.root,'div','lab',y,`left:${xs(y)-(i===3?2:30)}px;top:892px;font-weight:500;font-size:24px`);M.pop(c.S,l,{delay:600,from:.8,y:8})});
+  const P=lines.map(l=>{const p=pathIn(aL,`M${xs(l[0])} ${ys(l[1])}L${xs(l[2])} ${ys(l[3])}`,{stroke:l[4],'stroke-width':3,'stroke-linecap':'round'});M.draw(c.S,p,{dur:1500,delay:900,ease:E.inOut3});return p});
+  [[2021,40.5,'40,5 %','#111',-34,-46],[2025,40.6,'40,6 %','#111',-10,-46],[2017,31.5,'31,5 %','#111',18,14],[2026,35.8,'35,8 %','#111',-60,-46]].forEach((a,i)=>{const l=M.el(c.root,'div','big',a[2],`left:${xs(a[0])+a[4]}px;top:${ys(a[1])+a[5]}px;font-size:38px;color:#111416`);M.pop(c.S,l,{delay:i<2?2100:1700,from:.6,y:10})});
+  lab(c,xs(2021)-30,ys(40.5)-86,'<b>Доля Мурманска</b>',{delay:1800});lab(c,xs(2019),ys(33)+30,'<b>Доля Нуука</b>',{delay:1500});
+  sw.morph(i=>{if(i<NK){if(i>=420)return{x:-60,s:0};const u=i/420;return{x:xs(2021)+u*(xs(2025)-xs(2021)),y:ys(40.5+.1*u)+(i%5-2)*2.2,s:1.7,p:PAL.blue}}const u=(i-NK)/NG;return{x:xs(2017)+u*(xs(2026)-xs(2017)),y:ys(31.5+4.3*u)+((i%5)-2)*2.2,s:2.1,p:PAL.red}},{dur:1500,stagger:i=>400+(i%500),arc:.2});
+  title(c,'Столица растёт<br><span class="red">не везде</span>',{kind:'whip',size:96,x:70,y:48,dir:-1});
+  src(c,'[4; 5; 11] City Population, Statistics Greenland; [18] Trap Greenland; [12]');
+ },steps:[
+ c=>{const A=[['Море','Рыболовство даёт работу у берега'],['Услуги','Работа, учёба и медицина притягивают людей в крупные центры'],['1950–1960-е','Программы концентрировали жильё, услуги и рабочие места'],['2017','Волна от оползня: покинуты Иллорсуит и Нуугаациак']];
+  A.forEach((a,i)=>{const g=glass(c,`<h3>${a[0]}</h3><p class="m" style="opacity:.82">${a[1]}</p>`,`left:1040px;top:${120+i*196}px;width:810px;padding:24px 32px`,{cls:'l',delay:i*170});if(i===3)g.querySelector('h3').style.color='#d81f33'});
+ },
+ c=>{hnote(c,{x:150,y:930,text:'по одной доле нельзя сказать, кто и откуда переехал',color:'#d81f33',size:34,rot:-1})
+ }]}),
+/* 9 ─ comparison */
+SC({th:'split',enter(c){begin(c);
+  document.body.dataset.theme='split';aur.style.opacity=0;pal(c.S,'night');bg.style.background=COL.split;document.body.style.background=COL.split;document.documentElement.style.background=COL.split;
+  const R=M.el(fx,'div','','','position:absolute;inset:0;background:#0a0f16;clip-path:polygon(0 0,0 0,0 100%,0 100%)');
+  c.S.anim({dur:1000,ease:E.inOut5,on(t){const a=t*50;R.style.clipPath=`polygon(0 0,${a}% 0,${a}% 100%,0 100%)`}});
+  c.split=R;
+  const vk={s:.48,ox:30,oy:330},vg={s:.53,ox:1570-1368*.53,oy:265};Object.assign(vK,vk);Object.assign(vG,vg);apply(gK,vK);apply(gG,vG);
+  sw_($('pK'),1.6/vk.s);sw_($('pG'),1.6/vg.s);$('pG').setAttribute('fill','#b8ad98');$('pK').setAttribute('fill','rgba(255,255,255,.05)');$('pK').setAttribute('stroke','rgba(255,255,255,.45)');$('pI').style.opacity=1;$('pI').removeAttribute('transform');
+  setOp(c.S,gK,1,500,200);setOp(c.S,gG,1,500,200);
+    sw.morph(both(kolaAt(vk,{ds:.5,r:1.2,p:(i,d)=>d.pl<=4?PAL.blue:PAL.dimB}),grAt(vg,{ds:.8,r:2.1,p:(i,d)=>d.pl<=4?PAL.red:PAL.dimR})),{dur:1500,stagger:400,arc:.3});
+  title(c,'65,1 %',{kind:'fall',size:170,x:70,y:30,w:800,align:'right',color:'#fff',delay:500,stagger:60});
+  title(c,'=',{kind:'snap',size:170,x:905,y:30,w:110,align:'center',color:'#ef3340',delay:1250});
+  title(c,'65,1 %',{kind:'fall',size:170,x:1050,y:30,w:800,color:'#111416',delay:800,stagger:60});
+  const a=M.el(c.root,'div','lab','в пяти крупнейших городах области, 01.01.2025','left:70px;top:222px;width:800px;text-align:right;color:#fff;text-shadow:none;font-size:27px');M.pop(c.S,a,{delay:1400,from:.8,y:10});
+  const b=M.el(c.root,'div','lab','в пяти крупнейших городах острова, 01.01.2026','left:1050px;top:222px;color:#111416;text-shadow:none;font-size:27px');M.pop(c.S,b,{delay:1500,from:.8,y:10});
+  railLayer(c,kL,vk.s,{delay:900,dur:1500,w:3,speed:95});seaAir(c,gL,vg.s,{delay:1100});
+  src(c,'[4; 11; 12; 22] City Population, Statistics Greenland. Определения городов различаются');
+  c.root.querySelector('.src').style.color='rgba(255,255,255,.72)';
+ },leave(c){leave(c);const R=c.split;const S=M.scope();S.anim({dur:500,on(t){R.style.opacity=1-t},done(){R.remove();S.kill()}})},steps:[
+ c=>{const g=glass(c,`<div class="tb"><div></div><div class="h"><span class="tag" style="background:#70b6ff"></span>Мурм. обл.</div><div class="h"><span class="tag" style="background:#ff5c68"></span>Гренландия</div>
+  <div class="q">Средняя плотность, чел./км²</div><div class="v">4,5</div><div class="v">0,026</div>
+  <div class="q">Городских, 01.01.2025</div><div class="v">93,0 %</div><div class="v">88,3 %</div>
+  <div class="q">В главном городе</div><div class="v">40,6 %</div><div class="v">35,8 %</div>
+  <div class="q">Сельских пунктов на 1000 км²</div><div class="v">0,75</div><div class="v">0,025</div>
+  <div class="q">Где живут</div><div class="v">у залива и вдоль ж/д</div><div class="v">узкая полоса у берега</div>
+  <div class="q">Где почти пусто</div><div class="v">восток полуострова</div><div class="v">ледник, ≈ 81 %</div></div><div class="hand" style="color:#ffd166;font-size:31px;margin-top:16px">концентрация похожа, рисунок размещения разный</div>`,'left:628px;top:290px;width:680px;padding:26px 30px',{cls:'d',from:.82});
+ }]}),
+/* 10 ─ the swarm writes the conclusion */
+SC({enter(c){begin(c);
+  document.body.style.background=COL.night;
+  theme(c,'night','iris',{x:960,y:540,dur:900});setOp(c.S,gK,0,300);setOp(c.S,gG,0,300);
+  const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const q=cv.getContext('2d',{willReadFrequently:true});q.fillStyle='#fff';q.textAlign='center';q.font='210px Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif';q.fillText('СЕВЕР НЕ ПУСТОЙ.',960,300);q.fillText('ОН ТОЧЕЧНЫЙ.',960,540);
+  const dat=q.getImageData(0,0,1920,1080).data,pts=[];let st=8;for(;st>=2.5;st-=.25){pts.length=0;for(let y=0;y<1080;y+=st)for(let x=0;x<1920;x+=st)if(dat[((y|0)*1920+(x|0))*4+3]>128)pts.push([x,y]);if(pts.length>=N)break}
+  for(let i=pts.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pts[i],pts[j]]=[pts[j],pts[i]]}
+  sw.morph(i=>{const p=pts[i%pts.length];return{x:p[0],y:p[1],s:Math.max(1.7,st*.4),p:i<NK?PAL.blue:PAL.red}},{dur:2000,stagger:i=>Math.random()*700,arc:.45,ease:E.inOut5});sw.wander=.45;
+ },leave(c){leave(c);sw.wander=2.2},steps:[
+ c=>{const A=[['Мурманская область','Мурманск, транспортные пути, промышленные и военные объекты'],['Гренландия','Прибрежные пункты, особенно запад, крупнейший центр Нуук'],['Вывод','Средняя плотность скрывает различия: нужны отдельные города и поселения']];
+  A.forEach((a,i)=>glass(c,`<h3>${a[0]}</h3><p class="m" style="opacity:.85;font-size:26px">${a[1]}</p>`,`left:${70+i*600}px;top:650px;width:580px;height:260px`,{delay:i*190}));
+ }]}),
+/* 11 ─ sources */
+SC({enter(c){begin(c);sw.wander=2.2;
+  const bx=[],by=[],sp=[];for(let i=0;i<N;i++){const x=Math.random()*2200-140;bx.push(x);by.push(140+90*Math.sin(x*.004)+(Math.random()-.5)*150);sp.push(.5+Math.random())}
+  sw.morph(i=>({x:bx[i],y:by[i],s:i<NK?1.3:2.2,p:i<NK?PAL.blue:PAL.red}),{dur:1700,stagger:400,arc:.4});
+  liveAmp=1;sw.live=(i,t,o)=>{o[0]=liveAmp*30*Math.sin(t*.35*sp[i%N]+by[i]*.01);o[1]=liveAmp*26*Math.sin(t*.5+bx[i]*.006)};
+  title(c,'Спасибо за внимание',{kind:'rise',size:128,x:70,y:60,delay:300});
+  glass(c,`<h3>Основные источники</h3><div style="columns:2;column-gap:40px;font-size:21.5px;line-height:1.36;margin-top:10px">
+  [1–2] Глезер О. Б. Лекции по географии населения.<br>[3] Мурманскстат. Социально-экономическое положение области, январь–июль 2025.<br>[4; 5; 7; 17] City Population: данные Росстата по области, 2021–2025.<br>[6] Urutseg. Physical map of Murmansk region, 2011.<br>[10; 20] Statistics Greenland. Greenland in Figures 2025, 2026.<br>[11; 22] Statistics Greenland. Population estimates, 2025, 2026.<br>[12] City Population: Greenland.<br>[14] Раздел 1. Население, лист 1.3.<br>[15] Luzin, Pretes, Vasiliev. The Kola Peninsula // Arctic, 1994.<br>[16] Geo-Ref.net. Greenland, 2025.<br>[18] Trap Greenland. Towns and settlements.<br>[19] Norderstål V. Where people live in Greenland, 2022.<br>[21] Социальный атлас российских регионов.<br>[24] Правительство Мурманской области, постановление № 440-ПП, 2025.</div><p class="m" style="margin-top:14px">Полный список в отчёте. Обращение к интернет-источникам: 03.11.2026.</p>`,'left:70px;top:270px;width:1780px;padding:30px 40px',{delay:700});
+  glass(c,'<b>Илюк Кирилл, Бойко Вадим</b> · группа 262 · Преподаватель: Глезер Ольга Борисовна','left:70px;top:880px;width:1780px;text-align:center',{delay:1000});
+ }}),
+];
+M.deck({scenes,layer,onShow(i){hud(i)}});
+</script></body></html>

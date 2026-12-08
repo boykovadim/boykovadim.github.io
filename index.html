@@ -263,6 +263,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16
   .lead{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){.card .poster{animation:none!important}}
+.card.wide-work .screen{background:#101216}.card.wide-work .still{object-fit:contain;animation:none!important}.card.live-work .still{animation:none!important}.card.live-work iframe{background:#101216}.card.live-work .screen{background:#101216}
 </style>
 </head>
 <body>
@@ -353,13 +354,17 @@ const CONFIG = {
 /* Работы. Порядок = порядок в карусели. c1/c2 — цвета фона под работой. */
 const CATS = {
   sites: { label:'Сайты', kind:'landscape', hint:'Листайте сайт прямо здесь', items:[
-    { title:'Brightway School', kind:'Лендинг · онлайн-школа английского', sub:'Объёмные буквы, бегущая строка и курсы с ценами', src:'works/sites/brightway/index.html', poster:'brightway', demo:'works/video/brightway', c1:'#2f5bff', c2:'#ffd23f' },
     { title:'Школа «Солнышко»', kind:'Лендинг · детская школа', sub:'Курсы, цифры и запись на пробное занятие', src:'works/sites/solnyshko/index.html', poster:'solnyshko', demo:'works/video/solnyshko', c1:'#5ad0e8', c2:'#ffb199' },
     { title:'ВИРАЖ', kind:'Интернет-магазин', sub:'Магазин велосипедов: каталог и анимация при прокрутке', src:'works/sites/viraj/index.html', poster:'viraj', c1:'#ff5b1f', c2:'#2a6fe8' },
     { title:'ШАГ', kind:'Интернет-магазин', sub:'Обувь и одежда: витрина, подборки, версия для телефона', src:'works/sites/shag/index.html', poster:'shag', c1:'#4f86c6', c2:'#c58a5a' },
     { title:'NOCTIS — Земля после заката', kind:'Интерактивная презентация', sub:'Данные о населении планеты в форме motion-сайта', src:'works/sites/noctis.html', poster:'noctis', c1:'#2a5c9e', c2:'#a8e6ef' },
     { title:'Свет → Электричество', kind:'Сайт-объяснение', sub:'Как работает солнечная электростанция — по шагам и с анимацией', src:'works/sites/solar.html', poster:'solar', c1:'#ff9a2e', c2:'#3cc8ff' },
     { title:'BLUELINE', kind:'Лендинг', sub:'Лендинг логистической компании', src:'works/sites/blueline.html', poster:'blueline', c1:'#1747c9', c2:'#04163f' },
+    {"title":"Цзюджайгоу в 3D","kind":"Интерактивная 3D-карта","sub":"Рельеф, каскады озёр и географический профиль","src":"works/sites/jiuzhaigou.html","c1":"#d97757","c2":"#e8d7b9","wide":true,"live":true,"autoLive":true},
+    {"title":"Австралия · 145° в. д.","kind":"Интерактивная визуализация","sub":"Географический профиль материка и природные зоны","src":"works/sites/australia-profile.html","c1":"#b97755","c2":"#e7c58e","wide":true,"live":true,"autoLive":true},
+    {"title":"Наглядно · Матрицы","kind":"Образовательный motion-сайт","sub":"Одна тема высшей математики с анимированным объяснением","src":"works/sites/matrices.html","c1":"#7c898d","c2":"#dedbd0","wide":true,"autoLive":true,"live":true},
+    {"title":"Два Севера","kind":"Интерактивная презентация","sub":"Мурманская область и Гренландия","src":"works/sites/two-norths.html","c1":"#2858b0","c2":"#64d1c4","wide":true,"autoLive":true,"live":true},
+    {"title":"Карачаево-Черкесия","kind":"Интерактивная презентация","sub":"Анимированный рассказ о регионе","src":"works/sites/kchr/index.html","c1":"#254638","c2":"#a4b5a0","wide":true,"autoLive":true,"cover":"works/sites/kchr/img/k_valley.webp","live":true},
   ]},
   motion: { label:'Motion', kind:'portrait', hint:'', items:[
     { title:'Clarity before ads', kind:'Reels · кинетическая типографика', sub:'Ролик для маркетолога: мысль, которую досматривают', src:'works/motion/reel3.mp4', preview:'reel3', video:true, c1:'#9aa3ad', c2:'#4a5560' },
@@ -367,6 +372,8 @@ const CATS = {
     { title:'Structured problem solving', kind:'Reels-объяснение', sub:'Факт, цифра и инфографика в вертикальном формате', src:'works/motion/reel.mp4', preview:'reel', video:true, c1:'#8f8a80', c2:'#e0a33a' },
     { title:'Form follows motion', kind:'Типографический ролик', sub:'Экспериментальная кинетика: break, form, depth', src:'works/motion/reel4.mp4', preview:'reel4', video:true, c1:'#e2462a', c2:'#7a1c10' },
     { title:'Motion design be like', kind:'Reels для соцсетей', sub:'Короткий ролик с юмором о профессии', src:'works/motion/reel2.mp4', preview:'reel2', video:true, c1:'#8a3dff', c2:'#ff3d8a' },
+    {"title":"Два Севера","kind":"Motion · горизонтальная презентация","sub":"Мурманская область и Гренландия","src":"works/sites/two-norths.html","c1":"#2858b0","c2":"#64d1c4","wide":true,"autoLive":true,"live":true},
+    {"title":"Карачаево-Черкесия","kind":"Motion · горизонтальная презентация","sub":"Анимированный рассказ о регионе","src":"works/sites/kchr/index.html","c1":"#254638","c2":"#a4b5a0","wide":true,"autoLive":true,"cover":"works/sites/kchr/img/k_valley.webp","live":true},
   ]},
   games: { label:'Игры', kind:'landscape', hint:'Кликните и играйте', items:[
     { title:'Dusk Runner', kind:'Раннер', sub:'Бесконечный забег на закате', src:'works/games/dusk-runner.html', poster:'dusk-runner', c1:'#6a3cc9', c2:'#ff7a4a' },
@@ -375,9 +382,14 @@ const CATS = {
     { title:'Candy Break', kind:'Аркада', sub:'Конфетный арканоид прямо в браузере', src:'works/games/candy-break.html', poster:'candy-break', c1:'#ff8cc6', c2:'#8a5cff' },
     { title:'Ремейки игр', kind:'Под заказ', sub:'Повторим механику любой игры на своей графике', src:'works/games/remakes.html', poster:'remakes', hint:'', c1:'#5ee7ff', c2:'#ff4d6d' },
     { title:'APEX GP', kind:'Гонка · онлайн с друзьями', sub:'Формула-1 в браузере: 25 трасс, шины, погода, игра по ссылке', src:'works/games/apex-gp/index.html', poster:'apex-gp', c1:'#e10600', c2:'#15151e' },
+    {"title":"HSE Life","kind":"2D-игра · прототип","sub":"Студенческая жизнь в пиксельной Вышке","src":"works/games/hse-life.html","c1":"#6a537d","c2":"#dba774","live":true,"wide":true,"autoLive":true},
   ]},
 };
 
+// Shuffle sites once per document load; preserve carousel geometry and stable work IDs.
+const siteOriginalOrder = CATS.sites.items.slice();
+for(let i=CATS.sites.items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[CATS.sites.items[i],CATS.sites.items[j]]=[CATS.sites.items[j],CATS.sites.items[i]];}
+const workId = it => it.poster || it.preview || it.src.split('/').filter(Boolean).slice(-2).join('-').replace(/\.html$/,'');
 /* =====================================================================
    Состояние
    ===================================================================== */
@@ -434,16 +446,19 @@ const relSlot = i => { const n = state.cards.length; let r = ((i - state.cur) % 
 function sizeCard(c){
   const g = state.g;
   Object.assign(c.style, { width:g.W+'px', height:g.H+'px', left:(g.cx-g.W/2)+'px', top:(g.cy-g.H/2)+'px' });
-  if (c._frame) sizeFrame(c._frame);
+  if (c._frame) sizeFrame(c._frame,c._item);
   if (c._prev){ const src = previewSrc(c._item); if (c._prev.getAttribute('src') !== src){ c._still.src = posterSrc(c._item); c.classList.remove('playing'); c._prev.src = src; c._prev.play().catch(() => {}); } }
 }
-function sizeFrame(f){
-  const g = state.g;
-  Object.assign(f.style, { width:g.vw+'px', height:g.vh+'px', transform:`scale(${g.scale})` });
+function sizeFrame(f,it){
+  const g=state.g;
+  if(it && it.wide && (g.portrait||g.mobile)){const w=1280,h=720,scale=Math.min(g.W/w,g.H/h); Object.assign(f.style,{width:w+'px',height:h+'px',left:(g.W-w*scale)/2+'px',top:(g.H-h*scale)/2+'px',transform:'scale('+scale+')'});}
+  else Object.assign(f.style,{width:g.vw+'px',height:g.vh+'px',left:'0',top:'0',transform:'scale('+g.scale+')'});
 }
 /* превью: лёгкие зацикленные видео (portfolio/previews), постер — пока видео грузится */
-const previewSrc = it => it.video ? `previews/${it.preview}.mp4` : `previews/${it.poster}-${(state.g && state.g.mobile) ? 'm' : 'd'}.mp4`;
-const posterSrc = (it, big) => it.video ? `posters/${it.preview}.webp` : `posters/${it.poster}-${(state.g && state.g.mobile && !big) ? 'm' : 'd'}.webp`;
+const previewSrc = it => it.live ? '' : it.video ? `previews/${it.preview}.mp4` : `previews/${it.poster}-${(state.g && state.g.mobile) ? 'm' : 'd'}.mp4`;
+const escapeSvg = v => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const livePoster = it => it.cover || 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="'+it.c1+'"/><stop offset="1" stop-color="'+it.c2+'"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/><circle cx="790" cy="70" r="250" fill="white" opacity=".10"/><path d="M0 445 Q300 300 570 410 T960 260 V540 H0" fill="white" opacity=".10"/><text x="58" y="65" font-family="system-ui,sans-serif" font-size="16" letter-spacing="2" fill="white" opacity=".8">PORTFOLIO / INTERACTIVE</text><text x="58" y="260" font-family="system-ui,sans-serif" font-size="44" font-weight="600" fill="white">'+escapeSvg(it.title)+'</text><text x="60" y="310" font-family="system-ui,sans-serif" font-size="23" fill="white" opacity=".85">'+escapeSvg(it.kind)+'</text></svg>');
+const posterSrc = (it, big) => it.live ? livePoster(it) : it.video ? `posters/${it.preview}.webp` : `posters/${it.poster}-${(state.g && state.g.mobile && !big) ? 'm' : 'd'}.webp`;
 
 /* =====================================================================
    Карточки
@@ -459,11 +474,10 @@ function makeCard(item, i, cat){
   screen.appendChild(still); c._still = still;
   const v = document.createElement('video');
   v.className = 'poster';
-  Object.assign(v, { muted:true, loop:true, playsInline:true, preload:'auto' });
+  Object.assign(v, { muted:true, loop:true, playsInline:true, preload:'metadata' });
   v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', '');
   v.addEventListener('playing', () => c.classList.add('playing'));
-  v.src = previewSrc(item);
-  screen.appendChild(v); c._prev = v;
+  if (!item.live){v.src = previewSrc(item); screen.appendChild(v); c._prev = v;} else {c.classList.add('live-work'); if(item.wide)c.classList.add('wide-work');}
   if (item.video) c._video = v;
   c.appendChild(screen); c._screen = screen;
   const veil = document.createElement('div'); veil.className = 'veil'; c._veil = veil;
@@ -512,7 +526,7 @@ function mountFrame(c){
   if (c._frame || c._item.video || !c.isConnected || state.full) return;
   const f = document.createElement('iframe');
   f.src = c._item.src; f.title = c._item.title; f.setAttribute('allow', 'autoplay; fullscreen');
-  sizeFrame(f);
+  sizeFrame(f,c._item);
   c._screen.appendChild(f); c._frame = f;
   f.addEventListener('load', () => forwardWheel(f));
   whenReady(f, () => {
@@ -543,7 +557,7 @@ function shouldPlay(c){
 function syncVideos(){
   state.cards.forEach(c => {
     const v = c._prev; if (!v || !v.isConnected) return;
-    if (shouldPlay(c)){ if (v.paused) v.play().catch(() => armKick()); }
+    if (!document.hidden && shouldPlay(c)){ if (v.paused) v.play().catch(() => armKick()); }
     else if (!v.paused) v.pause();
   });
 }
@@ -557,6 +571,7 @@ function startTogether(cards){
     syncVideos();
   };
   let left = vids.length;
+  if(!left){go();return;}
   vids.forEach(v => {
     if (v.readyState >= 3) { if (--left === 0) go(); return; }
     v.addEventListener('canplay', () => { if (--left === 0) go(); }, { once:true });
@@ -571,14 +586,14 @@ function armKick(){
   const k = () => { kickAll(); ['pointerdown','touchstart','keydown','scroll'].forEach(e => removeEventListener(e, k, true)); kickArmed = false; };
   ['pointerdown','touchstart','keydown','scroll'].forEach(e => addEventListener(e, k, { capture:true, passive:true }));
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) kickAll(); });
+document.addEventListener('visibilitychange', () => { syncVideos(); if(document.hidden)state.cards.forEach(unmountFrame);else if(!state.full&&!state.sheet&&state.cards[state.cur])enterCenter(state.cards[state.cur],200); });
 /* пока смотрят один раздел, тихо подгружаем превью остальных — переключение вкладок будет мгновенным */
 let prefetched = false;
 function prefetchOthers(){
   if (prefetched || (navigator.connection && navigator.connection.saveData)) return;
   prefetched = true;
   const urls = [];
-  for (const [k, cat] of Object.entries(CATS)) if (k !== state.cat) cat.items.forEach(it => { urls.push(posterSrc(it)); urls.push(previewSrc(it)); });
+  for (const [k, cat] of Object.entries(CATS)) if (k !== state.cat) cat.items.forEach(it => { if(!it.live) urls.push(posterSrc(it)); });
   let i = 0;
   const next = () => { if (i >= urls.length) return; fetch(urls[i++]).then(r => r.blob()).catch(() => {}).finally(() => setTimeout(next, 30)); };
   setTimeout(() => (window.requestIdleCallback || (f => f()))(next), 2500);
@@ -646,6 +661,7 @@ const COARSE = matchMedia('(pointer:coarse)').matches;
 function enterCenter(c, wait = 950){
   if (c._video){ try { c._video.currentTime = 0; c._video.play(); } catch(e){} return; }
   clearTimeout(c._mountT);
+  if(c._item.autoLive){c._mountT=setTimeout(()=>{if(c.classList.contains('is-center')&&!state.full&&!state.sheet)mountFrame(c);},Math.min(wait,550));return;}
   if (COARSE){   // на телефоне — подсказка «нажмите», живой сайт откроется на весь экран
     if (c.querySelector('.hint')){ clearTimeout(c._hintOff); c._mountT = setTimeout(() => { if (c.classList.contains('is-center')){ c.classList.add('show-hint'); c._hintOff = setTimeout(() => c.classList.remove('show-hint'), 3800); } }, 900); }
     return;
@@ -662,13 +678,14 @@ function leaveCenter(c){
 let lastT = performance.now();
 function tick(t){
   const dt = Math.min(64, t - lastT); lastT = t;
+  const hold = CATS[state.cat]?.items[state.cur]?.autoLive ? 22000 : CONFIG.autoplayMs;
   const paused = state.userPaused || state.hover || state.iframeFocus || state.sheet || state.full || document.hidden || drag.on || drag.snapping || drag.wheel;
   if (!paused){
     state.elapsed += dt;
-    if (state.elapsed >= CONFIG.autoplayMs){ state.elapsed = 0; go(1); }
+    if (state.elapsed >= hold){ state.elapsed = 0; go(1); }
     const curSeg = progress.children[state.cur];
     if (curSeg){
-      const p = Math.min(1, state.elapsed / CONFIG.autoplayMs);
+      const p = Math.min(1, state.elapsed / hold);
       curSeg.firstChild.style.transform = `scaleX(${p.toFixed(4)})`;
       curSeg.lastChild.style.transform = `translateX(${(p * state.segW).toFixed(1)}px)`;
     }
@@ -712,7 +729,7 @@ function goTo(i, dir, fast = false){
   paintCaption(dir);
   paintBg();
   paintProgress();
-  history.replaceState(null, '', '#' + state.cat + (i ? '/' + (i + 1) : ''));
+  history.replaceState(null, '', '#' + state.cat + '/' + workId(CATS[state.cat].items[i]));
 }
 
 const bgLayers = document.querySelectorAll('.bgl'); let bgI = 0;
@@ -829,7 +846,7 @@ function mountSite(it){
 }
 /* Видео-запись «как листается на ноутбуке»: грузится только по кнопке, в карусели её нет.
    Адрес меняется на #sites/1/video — по такой ссылке видео открывается сразу. */
-const baseHash = () => '#' + state.cat + (state.cur ? '/' + (state.cur + 1) : '');
+const baseHash = () => '#' + state.cat + '/' + workId(CATS[state.cat].items[state.cur]);
 function showDemo(){
   const b = $('#fullDemo'), it = state.cards[state.cur]._item;
   if (!it.demo || b.dataset.mode === 'video') return;
@@ -1007,7 +1024,7 @@ const SHEETS = {
     <div class="stats">
       <div class="stat"><b>1–3 дня</b><span>лендинг или ролик</span></div>
       <div class="stat"><b>3 прототипа</b><span>на выбор до оплаты</span></div>
-      <div class="stat"><b>15 работ</b><span>сайты, ролики, игры</span></div>
+      <div class="stat"><b>25 работ</b><span>сайты, ролики, игры</span></div>
       <div class="stat"><b>Москва</b><span>и Жуковский — встретимся лично</span></div>
     </div>
     <h3>Во что верим</h3>
@@ -1220,7 +1237,7 @@ function commitAt(target){
   state.elapsed = 0; state.iframeFocus = false;
   state.cards.forEach(c => { c._veil.style.transition = ''; });
   layout(false); paintProgress();
-  history.replaceState(null, '', '#' + state.cat + (i ? '/' + (i + 1) : ''));
+  history.replaceState(null, '', '#' + state.cat + '/' + workId(CATS[state.cat].items[i]));
 }
 /* палец / стилус */
 stage.addEventListener('pointerdown', e => {
@@ -1285,8 +1302,9 @@ stage.addEventListener('click', e => {
 });
 
 function fromHash(){
-  const [c, n, v] = location.hash.slice(1).split('/');
-  return { cat: CATS[c] ? c : 'sites', idx: Math.max(0, (parseInt(n, 10) || 1) - 1), video: v === 'video' };
+  const [c,n,v]=location.hash.slice(1).split('/');const cat=CATS[c]?c:'sites';
+  let idx=CATS[cat].items.findIndex(it=>workId(it)===n);if(idx<0){const original=cat==='sites'&&n?siteOriginalOrder[(parseInt(n,10)||1)-1]:null;idx=original?CATS[cat].items.indexOf(original):Math.max(0,(parseInt(n,10)||1)-1);}
+  return {cat,idx:Math.max(0,Math.min(CATS[cat].items.length-1,idx)),video:v==='video'};
 }
 function applyHash(){
   const h = fromHash();
