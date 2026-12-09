@@ -494,16 +494,16 @@ body[data-theme=ice] .lab,body[data-theme=paper] .lab{text-shadow:0 0 8px rgba(2
       clearTimeout(idle);
       idle = setTimeout(() => (document.body.style.cursor = 'none'), 1800);
     });
+    const embedded=new URLSearchParams(location.search).has('portfolio');const first=0;
     const m = location.hash.match(/#(\d+)\.(\d+)/);
-    if (m) build(clamp(+m[1], 0, scenes.length - 1), +m[2], true, 1);
-    else build(0, 0, false, 1);
+    if(m&&!embedded)build(clamp(+m[1],first,scenes.length-1),+m[2],true,1);else build(first,0,false,1);
     
     // Portfolio autoplay: one timer, manual controls, no advancing in hidden tabs.
     let auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const toggleAuto=document.createElement('button');toggleAuto.type='button';toggleAuto.style.cssText='position:fixed;z-index:9999;right:12px;bottom:12px;padding:8px 12px;border:1px solid #ffffff50;border-radius:99px;background:#101820b8;color:white;font:12px system-ui;backdrop-filter:blur(8px);cursor:pointer';
     const updateAuto=()=>{toggleAuto.textContent=auto?'Ⅱ Автопоказ':'▶ Автопоказ';toggleAuto.setAttribute('aria-label',auto?'Приостановить автопоказ':'Возобновить автопоказ');};
-    toggleAuto.onclick=()=>{auto=!auto;lastAdvance=performance.now();updateAuto()};document.body.appendChild(toggleAuto);updateAuto();
-    setInterval(()=>{if(!auto||document.hidden||document.querySelector('#lb.on'))return;const steps=(scenes[i].steps||[]).length;const delay=k<steps?8500:13000;if(performance.now()-lastAdvance<delay)return;if(i===scenes.length-1&&k>=steps)build(0,0,false,1);else next();},500);
+    toggleAuto.onclick=()=>{auto=!auto;lastAdvance=performance.now();updateAuto()};if(!embedded)document.body.appendChild(toggleAuto);updateAuto();
+    setInterval(()=>{if(!auto||document.hidden||document.querySelector('#lb.on'))return;const steps=(scenes[i].steps||[]).length;const delay=embedded?(k<steps?2900:4400):(k<steps?4200:6500);if(performance.now()-lastAdvance<delay)return;if(i===scenes.length-1&&k>=steps)build(first,0,false,1);else next();},500);
 
     return { next, prev, go: (a, b = 0) => build(a, b, true, 1), get pos() { return [i, k]; } };
   };
