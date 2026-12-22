@@ -70,14 +70,19 @@ function go(n){
     $('#work').firstChild.nodeValue=mode?'Главная':'Проекты'
     home.inert=!!mode
     gallery.inert=!mode
-    if(!mode)heroText(310)
+    if(!mode){
+      forceColor=true
+      $('#reveal').setAttribute('aria-checked','true')
+      heroText(310)
+    }
     else caption=-1
   }
   wake()
 }
 function step(dir){
   if(!galleryGoal && dir<0)return
-  if(galleryGoal && destination===count-1 && dir>0){position-=count;go(0)}
+  if(galleryGoal && destination===0 && dir<0){position+=count;go(count-1)}
+  else if(galleryGoal && destination===count-1 && dir>0){position-=count;go(0)}
   else go(galleryGoal?destination+dir:0)
 }
 function updatePreview(){
@@ -143,8 +148,13 @@ function hit(x,y){
 function trail(now,dt){
   const auto=tall&&!reduced&&!drag&&!galleryGoal&&!bio.open&&selected<0&&!mouse.inside
   if(auto){
-    const phase=((now-started)%5100)/1900
-    if(phase<1)historyPoints.push({x:W*(.04+.92*ease(phase)),y:H*(.51+.125*Math.sin(phase*6.28)),time:now})
+    const elapsed=Math.max(0,now-started),t=(elapsed%4800)/2200
+    if(t<1){
+      const u=ease(t),a=u*Math.PI*2
+      const routes=[[.04+.92*u,.52+.13*Math.sin(a)],[.5+.36*Math.sin(a),.49-.16*Math.cos(a)],[.96-.92*u,.54+.13*Math.cos(a*1.5)],[.5+.31*Math.sin(2*a),.5+.19*Math.sin(a)]]
+      const [x,y]=routes[Math.floor(elapsed/4800)%routes.length]
+      historyPoints.push({x:x*W,y:y*H,time:now})
+    }
   }
   const tracking=mouse.inside && !bio.open && selected<0
   const easeRate=1-Math.exp(-dt/115)
@@ -205,6 +215,13 @@ const mobile=[
   [.882,.555,.255,.16,.23,4,-.11],
   [.858,.429,.23,.14,.18,2,-.25]
 ]
+let portraitRect,portraitMask
+function onPortrait(x,y){
+  if(!portraitRect)return false
+  const {x:cx,y:cy,w,h}=portraitRect
+  const u=Math.floor(((x-cx)/w+.5)*704),v=Math.floor(((y-cy)/h+.5)*640)
+  return u>=0&&v>=0&&u<704&&v<640&&portraitMask[(v*704+u)*4+3]>90
+}
 function layout(now){
   const p=ease(progress),z=ease(zoom)
   const items=[]
@@ -223,6 +240,7 @@ function layout(now){
     items.push({id:'portrait',kind:1,x:W*(.5+dx*.023),y:photoY+hPhoto/2+H*((1-enterPhoto)*.29+p*.28+dy*.016),
       w:hPhoto*1.1,h:hPhoto,opacity:enterPhoto*alpha})
   }
+  if(!galleryGoal&&items.length)portraitRect=items.at(-1)
   const cardWidth=tall?W*.805:Math.min(W*.453,H*.89)
   
   const span=cardWidth*(tall?1.01:1.09)
@@ -345,7 +363,16 @@ function frame(now){
 
 $('#brand').onclick=()=>go(-1)
 $('#work').onclick=()=>go(galleryGoal?-1:0)
-$('.explore').onclick=()=>go(0)
+function openFeed(e){
+  if(!reduced&&(tall||e.pointerType==='touch')){
+    const button=$('.explore'),r=button.getBoundingClientRect()
+    const x=e.clientX||r.left+r.width/2,y=e.clientY||r.top+r.height/2
+    historyPoints.push({x,y,time:performance.now()})
+    button.animate([{translate:'0 0',scale:1},{translate:(x-r.left-r.width/2)+'px '+(y-r.top-r.height/2)+'px',scale:.25,opacity:0,boxShadow:'0 0 60px 30px #c4deff'}],{duration:320,easing:'ease-in'})
+  }
+  go(0)
+}
+$('.explore').onclick=openFeed
 $('#about').onclick=()=>{
   bio.showModal()
   enter($('#bio>div').children,0)
@@ -398,11 +425,15 @@ window.addEventListener('wheel',e=>{
   const delta=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?22:e.deltaMode===2?H:1)
   const sign=Math.sign(delta),magnitude=Math.abs(delta)
   if(!sign)return
-  if(now-wheelTime>170 || sign!==wheelDirection){locked=false;wheelSum=0}
+  const gap=now-wheelTime,elapsed=now-lastStep
+  const discrete=e.deltaMode!==0||magnitude>=50&&Number.isInteger(delta)
+  if(gap>115||sign!==wheelDirection||locked&&elapsed>390&&(discrete||gap>55&&magnitude>=10)){
+    locked=false;wheelSum=0
+  }
   wheelTime=now;wheelDirection=sign
-  if(locked||now-lastStep<420||progress!==galleryGoal)return
+  if(locked||elapsed<290||progress!==galleryGoal)return
   wheelSum+=delta
-  if(Math.abs(wheelSum)<50)return
+  if(Math.abs(wheelSum)<(discrete?30:48))return
   locked=true;lastStep=now
   step(sign)
 },{passive:false})
@@ -424,16 +455,22 @@ stage.addEventListener('pointermove',e=>{
   const dx=drag.x-e.clientX,dy=drag.y-e.clientY
   if(Math.hypot(dx,dy)>9)moved=true
   const distance=Math.abs(dx)>Math.abs(dy)?dx:dy
-  if(!drag.used && Math.abs(distance)>Math.min(88,W*.17) && (galleryGoal||dy>0&&Math.abs(dy)>Math.abs(dx))){
+  if(!drag.used&&drag.base>=0&&Math.abs(distance)>Math.min(80,W*.16)){
     drag.used=true
-    step(Math.sign(distance))
+    if(Math.abs(dx)>Math.abs(dy))step(Math.sign(dx))
+    else go(-1)
   }
 })
 stage.addEventListener('pointerup',e=>{
   if(!drag||drag.id!==e.pointerId)return
   drag=null
   if(e.pointerType!=='mouse')mouse.inside=false
-  if(!moved)showProject(hit(e.clientX,e.clientY))
+  if(!moved&&progress===galleryGoal){
+    const i=hit(e.clientX,e.clientY)
+    if(i>=0)showProject(i)
+    else if(galleryGoal)go(-1)
+    else if(onPortrait(e.clientX,e.clientY))openFeed(e)
+  }
   wake()
 })
 function leave(){
@@ -453,6 +490,7 @@ async function start(){
     await pic.decode()
     images[id]=id==='portrait'?portrait(pic):pic
   }))
+  portraitMask=images.portrait.getContext("2d").getImageData(0,0,704,640).data
   draw=renderer(stage,images)
   started=performance.now()
   document.body.classList.add('ready')
@@ -510,7 +548,7 @@ function chooseClip(now){
       player.pause()
       activeId=''
     }
-    if(!id||now-since<145)return
+    if(!id||now-since<65)return
     activeId=id;poster=images[id];stampTime=-1;painted=0
     player.src='clips/'+id+'.mp4'
     player.play().catch(()=>{})
