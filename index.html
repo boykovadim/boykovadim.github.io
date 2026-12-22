@@ -7,11 +7,11 @@
 <title>Вадим Бойко — разработка сайтов и лендингов</title>
 <meta name="description" content="Портфолио Вадима Бойко. Лендинги, интернет-магазины, интерактивные карты и образовательные сайты.">
 <link rel="icon" href="assets/avatar.png">
-<link rel="stylesheet" href="style.css?v=fast3">
-<script defer src="assets/textures.js?v=fast3"></script>
-<script defer src="projects.js?v=fast3"></script>
-<script defer src="scene.js?v=fast3"></script>
-<script defer src="app.js?v=fast3"></script>
+<link rel="stylesheet" href="style.css?v=portal4">
+<script defer src="assets/textures.js?v=portal4"></script>
+<script defer src="projects.js?v=portal4"></script>
+<script defer src="scene.js?v=portal4"></script>
+<script defer src="app.js?v=portal4"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -22,7 +22,7 @@
 <main>
   <canvas id="stage" aria-hidden="true"></canvas>
   <header>
-    <button id="brand" aria-label="Вадим Бойко, на главную"><img alt="" src="assets/mark.svg">Boyko<sup>✳</sup></button>
+    <button id="brand" aria-label="Вадим Бойко, на главную"><img alt="" src="assets/mark.svg">Boyko<sup><svg viewBox="0 0 20 20"><path d="M10 1v18M1 10h18M4 4l12 12M4 16 16 4" stroke-width="2.3"/></svg></sup></button>
     <nav><button id="work" class="line">Проекты</button><button class="line" id="about">Обо мне</button></nav>
     <div class="actions">
       <button class="round" id="theme" aria-label="Сменить тему" aria-pressed="false">
@@ -36,7 +36,7 @@
       <div class="clip"><div class="meta"><i></i> Студент ВШЭ</div></div>
       <h1><span class="clip"><span>Разработка</span></span><span class="clip"><span>лендингов</span></span></h1>
     </div>
-    <button class="explore meta" aria-label="Смотреть все проекты"><span>Листайте вниз</span><svg><use href="#arrow"/></svg></button>
+    <button class="explore meta" aria-label="Смотреть все проекты"><canvas id="plasma" aria-hidden="true"></canvas><svg class="diagonal"><use href="#out"/></svg><span>Листайте вниз</span><svg><use href="#arrow"/></svg></button>
     <button id="reveal" role="switch" aria-checked="false">
       <svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12"/><ellipse cx="14" cy="14" rx="6" ry="12"/><path d="M2 14h24M14 2v24M4 7.5q10 4 20 0M4 20.5q10-4 20 0"/></svg>
       <span>Проявить цвет</span><i></i>

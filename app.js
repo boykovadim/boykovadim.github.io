@@ -15,7 +15,8 @@ let galleryGoal=0,progress=0,position=0,destination=0,speed=0,caption=-1
 let selected=-1,detailGoal=0,zoom=0,changeStart=0
 let forceColor=false,hover=-1,cards=[],drag=null,moved=false
 const mouse={x:0,y:0,inside:false,dx:0,dy:0}
-let historyPoints=[]
+let historyPoints=[],touched=false
+window.addEventListener("pointerdown",()=>{touched=true;historyPoints=[]},{once:true,capture:true})
 const enlargement=new Float32Array(count)
 const targets=projects.map(({title},i)=>{
   const el=document.createElement('button')
@@ -146,7 +147,7 @@ function hit(x,y){
   return -1
 }
 function trail(now,dt){
-  const auto=tall&&!reduced&&!drag&&!galleryGoal&&!bio.open&&selected<0&&!mouse.inside
+  const auto=!touched&&tall&&!reduced&&!drag&&!galleryGoal&&!bio.open&&selected<0&&!mouse.inside
   if(auto){
     const elapsed=Math.max(0,now-started),t=(elapsed%4800)/2200
     if(t<1){
@@ -317,7 +318,8 @@ function layout(now){
       Object.assign(target.style,{left:c.x-c.w/2+'px',top:c.y-c.h/2+'px',width:c.w+'px',height:c.h+'px'})
   }
   chooseClip(now)
-  draw(items.concat(cards),state)
+  draw(items.concat(cards.filter(c=>!c.live)),state)
+  if(!galleryGoal&&selected<0)paintButton(now)
   home.style.opacity=(1-ease(progress*2.4))*(1-z)
   home.style.translate='0 '+(p*65+z*45)+'px'
   gallery.style.opacity=ease((progress-.43)*2.35)*(1-z)
@@ -540,7 +542,7 @@ player.loop=true
 player.playsInline=true
 player.id='film'
 player.setAttribute('aria-hidden','true')
-stage.after(player)
+stage.before(player)
 let activeId='',poster,stampTime=-1,painted=0,filmMode=false
 function chooseClip(now){
   if(reduced||location.protocol==='file:')return
@@ -564,7 +566,8 @@ function chooseClip(now){
     const card=cards.find(c=>c.index===index)
     if(!card)return
     const {x,y,w,h}=card
-    Object.assign(player.style,{left:x-w/2+'px',top:y-h/2+'px',width:w+'px',height:h+'px',transition:'opacity .22s',opacity:player.readyState>=2?1:0})
+    card.live=player.readyState>=2
+    Object.assign(player.style,{left:x-w/2+'px',top:y-h/2+'px',width:w+'px',height:h+'px',transition:"none",opacity:player.readyState>=2?1:0})
   }else if(player.readyState>=2&&now-painted>=65&&stampTime!==player.currentTime){
     painted=now;stampTime=player.currentTime
     images[id]=player
@@ -573,4 +576,44 @@ function chooseClip(now){
 }
 player.onplaying=wake
 document.addEventListener('visibilitychange',()=>{if(document.hidden){player.pause();chooseClip(performance.now())}else wake()})
+const plasma=$('#plasma'),ink=plasma.getContext('2d')
+let lastGlow=-100
+function paintButton(now){
+  if(now-lastGlow<32||!plasma.offsetWidth)return
+  lastGlow=now
+  const w=plasma.offsetWidth,h=plasma.offsetHeight
+  if(plasma.width!==2*w||plasma.height!==2*h){plasma.width=2*w;plasma.height=2*h}
+  ink.setTransform(2,0,0,2,w,h)
+  ink.clearRect(-w/2,-h/2,w,h)
+  const t=reduced?0:now*.001,r=h/2-22,a=(w-h)/2,L=4*a+2*Math.PI*r
+  function ring(k){
+    const line=new Path2D()
+    for(let j=0;j<=240;j++){
+      const u=j/240,s=u*L,b=s-2*a,c=b-Math.PI*r,d=c-2*a
+      const angle=b<0?-Math.PI/2:c<0?b/r-Math.PI/2:d<0?Math.PI/2:d/r+Math.PI/2
+      const x=b<0?s-a:c<0?a:d<0?a-c:-a
+      const q=u*2*Math.PI
+      const pulse=Math.sin(q*4-4*t)+.7*Math.sin(11*q+6*t)
+      const ripple=1.5*pulse+(.85+.5*Math.sin(q*5-6*t))*(Math.sin(31*q+9*t+k)+.7*Math.sin(67*q-14*t+k))
+      const radius=r+ripple+k*(1+1.7*Math.sin(q*7+5*t))
+      line.lineTo(x+radius*Math.cos(angle),radius*Math.sin(angle))
+    }
+    line.closePath()
+    return line
+  }
+  const rim=ring(0)
+  ink.fillStyle=state.light?'#779bff22':'#82aaff1c'
+  ink.fill(rim)
+  const g=ink.createLinearGradient(-w/2,0,w/2,0)
+  for(let i=0;i<=12;i++){
+    const v=Math.sin(i*1.3-t*4)
+    g.addColorStop(i/12,v>.45?'#ffffff':v>-.35?'#97ecff':'#7492ff')
+  }
+  ink.strokeStyle=g
+  ink.shadowColor='#689cff'
+  for(const [line,width,blur,alpha] of [[ring(1),3,10,.35],[ring(-1),1,4,.55],[rim,2,8,.9],[rim,.95,2,1]]){
+    ink.shadowBlur=blur;ink.lineWidth=width;ink.globalAlpha=alpha;ink.stroke(line)
+  }
+  ink.shadowBlur=0;ink.globalAlpha=1
+}
 start()
