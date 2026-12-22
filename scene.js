@@ -110,6 +110,7 @@ void main(){
   vec2 px=point*screen;
   float t=time;
   float d=distanceField(point);
+  if(kind==4&&d<.01)discard;
   float waves=sin(px.x*.063+t*4.+sin(px.y*.14))+sin(px.y*.054-t*3.+sin(px.x*.083));
   d+=waves*.009*smoothstep(.1,.5,d);
   float delta=abs(d-.50);
@@ -133,7 +134,7 @@ void main(){
   vec2 uv=clamp(v+shift,0.,1.);
   vec4 src=texture(photo,uv);
   // Keep texture derivatives continuous even where refraction fades out.
-  if(enabled>.5){
+  if(enabled>.5&&kind==2&&focus<.9){
     vec2 separation=normal*(1.25*rim*bend)/size;
     vec2 du=dFdx(v),dv=dFdy(v);
     src.r=textureGrad(photo,uv-separation,du,dv).r;
@@ -222,9 +223,9 @@ function renderer(canvas,images){
     gl.bindTexture(gl.TEXTURE_2D,tex)
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,unit?gl.LINEAR:gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,unit||img.tagName==="VIDEO"?gl.LINEAR:gl.LINEAR_MIPMAP_LINEAR)
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
-    if(!unit)gl.generateMipmap(gl.TEXTURE_2D)
+    if(!unit&&img.tagName!=="VIDEO")gl.generateMipmap(gl.TEXTURE_2D)
   }
   gl.uniform1i(loc.field,1)
   gl.uniform1i(loc.photo,0)
@@ -238,7 +239,14 @@ function renderer(canvas,images){
     gl.activeTexture(gl.TEXTURE0)
     pair('screen',w,h)
     f('time',now*.001); f('light',+light); f('enabled',+active)
-    if(active)items.push({id:'type',kind:4,x:w/2,y:h/2,w,h})
+    if(active&&state.dots.length){
+      let left=w,right=0,top=h,bottom=0
+      for(const {x,y,r} of state.dots){
+        left=Math.min(left,x-2*r);right=Math.max(right,x+2*r)
+        top=Math.min(top,y-2*r);bottom=Math.max(bottom,y+2*r)
+      }
+      items.push({id:'type',kind:4,x:(left+right)/2,y:(top+bottom)/2,w:right-left,h:bottom-top})
+    }
     for(const item of items){
       const {id,kind=2,opacity=1,angle=0,tilt=0,roll=0,warp=0,velocity=0,focus=0,shine=-2}=item
       if(opacity<=.001)continue

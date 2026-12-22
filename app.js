@@ -29,7 +29,7 @@ function resize(){
   W=state.w=stage.clientWidth
   H=state.h=stage.clientHeight
   tall=W<=H
-  const ratio=Math.min(devicePixelRatio,2,Math.sqrt(3500000/(W*H)))
+  const ratio=Math.min(devicePixelRatio,1.45,Math.sqrt(1650000/(W*H)))
   stage.width=Math.round(W*ratio);stage.height=Math.round(H*ratio)
   field=surface(Math.ceil(W*.34),Math.ceil(H*.34))
   state.trail=field.canvas
@@ -338,7 +338,9 @@ function wake(){
 }
 function frame(now){
   tickId=0
-  const dt=clamp(now-(last||now-16),1,75)
+  const idle=ready===1&&progress===galleryGoal&&position===destination&&zoom===detailGoal&&!drag&&now-lastInput>620
+  if(idle&&now-last<32){wake();return}
+  const dt=clamp(now-(last||now-16),1,110)
   last=state.now=now
   ready=reduced?1:clamp((now-started)/1350)
   progress=reduced?galleryGoal:clamp(progress+(galleryGoal?dt:-dt)/940)
@@ -358,7 +360,7 @@ function frame(now){
   if(mouse.inside&&!drag&&selected<0)setHover(hit(mouse.x,mouse.y))
   const moving=progress!==galleryGoal||position!==destination||zoom!==detailGoal||now-changeStart<670||ready<1
   const unsettled=state.active||Math.abs(mouse.dx)+Math.abs(mouse.dy)>.001||Math.abs(state.color-+(forceColor&&!galleryGoal))>.001
-  if((!reduced&&selected<0&&!bio.open&&galleryGoal&&(activeId||pending>=0))||moving||unsettled||(!reduced&&!galleryGoal&&selected<0&&!bio.open))wake()
+  if(moving||unsettled||(!reduced&&!galleryGoal&&selected<0&&!bio.open))wake()
 }
 
 $('#brand').onclick=()=>go(-1)
@@ -417,6 +419,7 @@ document.addEventListener('keydown',e=>{
     if(e.key==='Enter'&&galleryGoal&&[document.body,stage].includes(document.activeElement))showProject(destination)
   }
 })
+let lastInput=0,previousMagnitude=0
 let wheelTime=-1000,lastStep=-1000,wheelSum=0,wheelDirection=0,locked=false
 window.addEventListener('wheel',e=>{
   if(e.ctrlKey||bio.open||detail.open)return
@@ -426,18 +429,20 @@ window.addEventListener('wheel',e=>{
   const sign=Math.sign(delta),magnitude=Math.abs(delta)
   if(!sign)return
   const gap=now-wheelTime,elapsed=now-lastStep
-  const discrete=e.deltaMode!==0||magnitude>=50&&Number.isInteger(delta)
-  if(gap>115||sign!==wheelDirection||locked&&elapsed>390&&(discrete||gap>55&&magnitude>=10)){
-    locked=false;wheelSum=0
-  }
-  wheelTime=now;wheelDirection=sign
-  if(locked||elapsed<290||progress!==galleryGoal)return
+  const fresh=gap>105||sign!==wheelDirection
+  const impulse=magnitude>=12&&magnitude>previousMagnitude*1.6
+  const repeated=elapsed>460&&(magnitude>=35||gap>40&&magnitude>=5)
+  if(fresh||elapsed>330&&impulse||repeated){locked=false;wheelSum=0}
+  previousMagnitude=magnitude
+  wheelTime=lastInput=now;wheelDirection=sign
+  if(locked||elapsed<245||!galleryGoal&&sign<0)return
   wheelSum+=delta
-  if(Math.abs(wheelSum)<(discrete?30:48))return
+  if(Math.abs(wheelSum)<(e.deltaMode?18:32))return
   locked=true;lastStep=now
   step(sign)
 },{passive:false})
 function point(e){
+  lastInput=performance.now()
   mouse.x=e.clientX;mouse.y=e.clientY;mouse.inside=true
   wake()
 }
@@ -453,7 +458,7 @@ stage.addEventListener('pointermove',e=>{
   point(e)
   if(!drag)return
   const dx=drag.x-e.clientX,dy=drag.y-e.clientY
-  if(Math.hypot(dx,dy)>9)moved=true
+  if(Math.hypot(dx,dy)>14)moved=true
   const distance=Math.abs(dx)>Math.abs(dy)?dx:dy
   if(!drag.used&&drag.base>=0&&Math.abs(distance)>Math.min(80,W*.16)){
     drag.used=true
@@ -465,11 +470,11 @@ stage.addEventListener('pointerup',e=>{
   if(!drag||drag.id!==e.pointerId)return
   drag=null
   if(e.pointerType!=='mouse')mouse.inside=false
-  if(!moved&&progress===galleryGoal){
+  if(!moved){
     const i=hit(e.clientX,e.clientY)
     if(i>=0)showProject(i)
     else if(galleryGoal)go(-1)
-    else if(onPortrait(e.clientX,e.clientY))openFeed(e)
+    else if(onPortrait(e.clientX,e.clientY)||Math.abs(e.clientX-W/2)<Math.min(W*.16,H*.19)&&e.clientY>H*.27&&e.clientY<H*.93)openFeed(e)
   }
   wake()
 })
@@ -528,41 +533,44 @@ function mount(project){
   },reduced?0:460)
 }
 
-// Only one decoder and one blending surface, even with all cards visible.
+// Reuse one decoder. The gallery video is composited directly by the browser.
 const player=document.createElement('video')
 player.muted=true
 player.loop=true
 player.playsInline=true
-const blend=surface(800,516)
-let activeId='',poster,pending=-1,since=0,stampTime=-1,painted=0
+player.id='film'
+player.setAttribute('aria-hidden','true')
+stage.after(player)
+let activeId='',poster,stampTime=-1,painted=0,filmMode=false
 function chooseClip(now){
-  if(reduced||location.protocol==="file:")return
-  const index=selected>=0||bio.open||document.hidden?-1:
-    progress===1&&Math.abs(position-destination)<.15?destination:
-    progress===0?(tall&&!drag?Math.floor((now-started)/5200)%6:hover):-1
-  if(index!==pending){pending=index;since=now}
+  if(reduced||location.protocol==='file:')return
+  const centered=galleryGoal&&progress===1&&Math.abs(position-destination)<.025
+  const index=selected>=0||bio.open||document.hidden||drag?-1:
+    centered?destination:!galleryGoal&&progress===0?(tall?Math.floor(Math.max(0,now-started)/5200)%6:hover):-1
   const id=projects[index]?.id||''
-  if(activeId!==id){
-    if(activeId){
-      images[activeId]=poster
-      player.pause()
-      activeId=''
-    }
-    if(!id||now-since<65)return
-    activeId=id;poster=images[id];stampTime=-1;painted=0
+  if(id!==activeId||centered!==filmMode){
+    if(activeId){images[activeId]=poster;player.pause()}
+    player.style.transition='none'
+    player.style.opacity=0
+    activeId=id;filmMode=centered
+    if(!id)return
+    poster=images[id]
+    stampTime=-1
     player.src='clips/'+id+'.mp4'
     player.play().catch(()=>{})
   }
-  if(!id||player.readyState<2||stampTime===player.currentTime||now-painted<40)return
-  stampTime=player.currentTime;painted=now
-  const opacity=clamp(Math.min(stampTime,player.duration-stampTime)*3)
-  blend.globalAlpha=1
-  if(opacity<1)blend.drawImage(poster,0,0,800,516)
-  blend.globalAlpha=opacity
-  blend.drawImage(player,0,0,800,516)
-  blend.canvas.dirty=true
-  images[id]=blend.canvas
+  if(!id)return
+  if(centered){
+    const card=cards.find(c=>c.index===index)
+    if(!card)return
+    const {x,y,w,h}=card
+    Object.assign(player.style,{left:x-w/2+'px',top:y-h/2+'px',width:w+'px',height:h+'px',transition:'opacity .22s',opacity:player.readyState>=2?1:0})
+  }else if(player.readyState>=2&&now-painted>=65&&stampTime!==player.currentTime){
+    painted=now;stampTime=player.currentTime
+    images[id]=player
+    player.dirty=true
+  }
 }
-player.ontimeupdate=wake
+player.onplaying=wake
 document.addEventListener('visibilitychange',()=>{if(document.hidden){player.pause();chooseClip(performance.now())}else wake()})
 start()
